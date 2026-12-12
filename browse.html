@@ -611,6 +611,7 @@ $("fQ").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTim
 $("resetBtn").onclick = () => { Object.assign(state, { source: "", board: "", from: "", to: "", aspect: "", model: "", q: "" }); update(); };
 let rTimer;
 addEventListener("resize", () => { clearTimeout(rTimer); rTimer = setTimeout(renderCharts, 150); });
+addEventListener("layoutchange", renderCharts);
 
 $("themeBtn").onclick = () => {
   const dark = getComputedStyle(document.documentElement).colorScheme.includes("dark");

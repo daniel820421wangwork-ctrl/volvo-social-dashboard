@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>會議紀錄與待辦</title>
+<!-- 內容來自 meetings_data.js，由 03_程式碼/dashboard/build_meetings.py 讀 06_會議紀錄/*.md 產生；要改內容請改 md -->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefb;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2f45; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+  --accent: #3987e5; --accent-soft: #1d2f45; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.75 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
+a { color: var(--accent); }
+code { font-size: .9em; background: var(--surface-2); padding: 0 4px; border-radius: 4px; overflow-wrap: anywhere; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 26px; line-height: 1.35; margin: 0 0 6px; }
+.meta { color: var(--text-2); font-size: 13px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+section { margin-top: 36px; }
+h2 { font-size: 19px; margin: 0 0 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+.todo { list-style: none; margin: 0; padding: 0; }
+.todo li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--grid); }
+.todo li:first-child { border-top: 0; }
+.todo .box { width: 16px; height: 16px; margin-top: 5px; border: 1.5px solid var(--text-3); border-radius: 4px; }
+.todo .done .box { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 11px; line-height: 13px; text-align: center; }
+.todo .done .tx { color: var(--text-3); text-decoration: line-through; }
+.todo .from { color: var(--text-3); font-size: 13px; white-space: nowrap; }
+#open { padding: 6px 18px; }
+details.m { margin-top: 12px; }
+details.m > summary { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; list-style: none; border-radius: 12px; }
+details.m > summary::-webkit-details-marker { display: none; }
+details.m > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.m .ttl { flex: 1; min-width: 0; }
+.m .ttl b { display: block; font-size: 17px; line-height: 1.5; }
+.m .ttl span { color: var(--text-3); font-size: 13px; }
+.m .chev { flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid var(--text-3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.m[open] .chev { transform: rotate(-135deg); }
+.body { padding: 0 18px 18px; }
+h3 { font-size: 14px; margin: 20px 0 6px; }
+.body h3:first-child { margin-top: 0; }
+dl { margin: 0; border: 1px solid var(--border); border-radius: 8px; }
+dl div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 9px 14px; }
+dl div + div { border-top: 1px solid var(--grid); }
+dt { font-weight: 600; } dd { margin: 0; }
+.body ol, .body ul:not(.todo) { margin: 0; padding-left: 22px; }
+.body li { overflow-wrap: anywhere; }
+footer { margin-top: 40px; font-size: 13px; color: var(--text-3); }
+@media (max-width: 600px) {
+  h1 { font-size: 22px; }
+  dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .todo li { grid-template-columns: 18px minmax(0, 1fr); }
+  .todo .from { grid-column: 2; }
+}
+</style>
+<script src="meetings_data.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>會議紀錄與待辦</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深淺色</button>
+  </header>
+  <section>
+    <h2>目前待辦</h2>
+    <div class="card" id="open"></div>
+  </section>
+  <section>
+    <h2>歷次會議</h2>
+    <div id="list"></div>
+  </section>
+  <footer>研究計畫各步驟的狀態請看<a href="index.html#steps">研究進度</a>。</footer>
+</div>
+<script>
+// 文字在 build_meetings.py 已跳脫並轉成安全的 HTML
+const M = window.MEETINGS_DATA || [];
+const $ = (id) => document.getElementById(id);
+const todo = (t, from) => `<li class="${t.done ? "done" : ""}"><span class="box" role="img" aria-label="${t.done ? "已完成" : "未完成"}">${t.done ? "✓" : ""}</span><span class="tx">${t.text}</span>${from ? `<span class="from">${from}</span>` : ""}</li>`;
+const list = (items, tag) => `<${tag}>${items.map((i) => `<li>${i.text}${i.sub.length ? `<ul>${i.sub.map((s) => `<li>${s}</li>`).join("")}</ul>` : ""}</li>`).join("")}</${tag}>`;
+const block = (title, n, body) => n ? `<h3>${title}</h3>${body}` : "";
+
+if (M.length) {
+  const open = M.flatMap((m) => m.todos.filter((t) => !t.done).map((t) => todo(t, `會議 ${m.no}`)));
+  $("meta").textContent = `共 ${M.length} 次會議，最近一次 ${M[0].date}；還有 ${open.length} 項待辦`;
+  $("open").innerHTML = open.length ? `<ul class="todo">${open.join("")}</ul>` : "<p>沒有未完成的待辦。</p>";
+  $("list").innerHTML = M.map((m, i) => `<details class="m card"${i ? "" : " open"}>
+    <summary><span class="ttl"><b>${m.title}</b><span>會議 ${m.no}・${m.date}${m.form && m.form !== "待補" ? "・" + m.form : ""}</span></span><span class="chev"></span></summary>
+    <div class="body">
+      ${block("決議", m.decisions.length, `<dl>${m.decisions.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`)}
+      ${block("老師的意見", m.opinions.length, list(m.opinions, "ol"))}
+      ${block("待辦", m.todos.length, `<ul class="todo">${m.todos.map((t) => todo(t)).join("")}</ul>`)}
+      ${block("下次會議前要準備", m.next.length, list(m.next, "ul"))}
+      ${block("帶去的資料", m.brought.length, `<ul>${m.brought.map((b) => `<li>${b}</li>`).join("")}</ul>`)}
+    </div></details>`).join("");
+} else {
+  $("open").innerHTML = "<p>找不到 meetings_data.js，請先執行 dashboard/build_meetings.py。</p>";
+}
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="progress_data.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

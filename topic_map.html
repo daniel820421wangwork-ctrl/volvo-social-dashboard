@@ -430,6 +430,7 @@ if (M) {
   readColors(); resize(); computeBounds(); buildGrid(); computeCenters(); renderLegend(); renderTopics(); draw();
   let lastW = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; resize(); draw(); } });
+  addEventListener("layoutchange", () => { resize(); draw(); });
 } else {
   $("detail").innerHTML = '<div class="empty">找不到 topic_map_data.js，請先執行 topic_model/topic_map.py。</div>';
 }

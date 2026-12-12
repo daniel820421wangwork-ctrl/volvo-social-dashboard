@@ -1,34 +1,61 @@
 /*
-  全站共用導覽列：每一頁上方顯示同一條選單，並標出這一頁屬於研究的哪一步、狀態、上一步／下一步
+  全站共用導覽：電腦版是左側欄（可收合成圖示列，會記住上次的選擇），窄螢幕是上方列＋滑出選單；
+  並標出這一頁屬於研究的哪一步、狀態、上一步／下一步
   - 頁面清單在下方 PAGES；步驟與狀態來自 progress_data.js（03_程式碼/dashboard/build_progress.py 的 STEPS）
   - 每頁只要在 </body> 前載入 progress_data.js 與 nav.js 即可，不需要其他設定
+  - 內容寬度改變時（載入完成、收合或展開側欄）會送出 "layoutchange" 事件，圖表頁面用它重畫
 */
 (function () {
   const PAGES = [
-    { href: "index.html", label: "研究進度", group: "首頁" },
-    { href: "browse.html", label: "資料瀏覽", group: "資料" },
-    { href: "review.html", label: "AI 試標檢查", group: "標註" },
-    { href: "topic_map.html", label: "主題地圖", group: "分析" },
-    { href: "trend.html", label: "議題趨勢", group: "分析" },
-    { href: "discussion.html", label: "會議 1：中庸與反諷", group: "會議" },
-    { href: "agenda.html", label: "會議 2：討論重點", group: "會議" },
+    { href: "index.html", label: "研究進度", group: "首頁", icon: "home" },
+    { href: "meetings.html", label: "會議紀錄與待辦", group: "會議", icon: "notes" },
+    { href: "agenda.html", label: "會議 2：討論重點", group: "會議", icon: "two" },
+    { href: "discussion.html", label: "會議 1：中庸與反諷", group: "會議", icon: "one" },
+    { href: "browse.html", label: "資料瀏覽", group: "資料", icon: "search" },
+    { href: "review.html", label: "AI 試標檢查", group: "標註", icon: "check" },
+    { href: "topic_map.html", label: "主題地圖", group: "分析", icon: "map" },
+    { href: "trend.html", label: "議題趨勢", group: "分析", icon: "trend" },
   ];
+  const ICONS = {
+    home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    notes: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4M15 2v4M9 11h6M9 15h4"/>',
+    one: '<path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M11 8.5l1.5-1V13.5"/>',
+    two: '<path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M10.3 8.800c.5-1.5 3.4-1.4 3.4.4 0 1.3-2 2.2-3.4 4.100h3.6"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    check: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.500l3 3 5-6.5"/>',
+    map: '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="7" r="1.8"/><circle cx="15" cy="16" r="3"/><circle cx="6.5" cy="17" r="1.5"/>',
+    trend: '<path d="M4 4v16h16"/><path d="M7.5 15l4-4.5 3 2.500L20 7"/>',
+    fold: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14M16 9.500L13.5 12l2.5 2.5"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  };
+  const svg = (name) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
   const STATUS = { done: "完成", doing: "進行中", todo: "未開始" };
+  const KEY = "sidebar-collapsed";
   const file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const D = window.PROGRESS_DATA;
+  const root = document.documentElement;
+  const narrow = matchMedia("(max-width: 1099px)");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const css = `
-  .sitenav { position: sticky; top: 0; z-index: 20; background: var(--surface, #fcfcfb); border-bottom: 1px solid var(--border, #e2e1dc); font: 14px/1.5 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
-  .sitenav .in { max-width: 1200px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 4px; min-height: 48px; }
-  .sitenav .brand { font-weight: 600; color: var(--text, #0b0b0b); text-decoration: none; margin-right: 10px; white-space: nowrap; }
-  .sitenav .links { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
-  .sitenav .grp { color: var(--text-3, #7a7974); font-size: 12px; margin: 0 2px 0 10px; }
-  .sitenav .grp:first-child { margin-left: 0; }
-  .sitenav a.lk { color: var(--text-2, #52514e); text-decoration: none; padding: 5px 9px; border-radius: 7px; white-space: nowrap; }
-  .sitenav a.lk:hover { color: var(--text, #0b0b0b); background: var(--surface-2, #f0efec); }
-  .sitenav a.lk.on { color: var(--accent, #2a78d6); background: var(--accent-soft, rgba(42,120,214,.12)); font-weight: 600; }
-  .sitenav .menu { display: none; margin-left: auto; font: inherit; font-size: 13px; border: 1px solid var(--border, #e2e1dc); background: var(--surface, #fcfcfb); color: var(--text-2, #52514e); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+  :root { --side-w: 224px; }
+  :root.side-min { --side-w: 60px; }
+  body { padding-left: var(--side-w); }
+  .snav, .sntop { font: 14px/1.5 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  .snav { position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; width: var(--side-w); display: flex; flex-direction: column; background: var(--surface, #fcfcfb); border-right: 1px solid var(--border, #e2e1dc); }
+  .snav-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 10px 0 20px; }
+  .snav-head .brand, .sntop .brand { font-weight: 600; font-size: 15px; color: var(--text, #0b0b0b); text-decoration: none; white-space: nowrap; }
+  .snav .ibtn, .sntop .ibtn { flex: none; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--text-2, #52514e); cursor: pointer; }
+  .snav .ibtn:hover, .sntop .ibtn:hover { background: var(--surface-2, #f0efec); color: var(--text, #0b0b0b); }
+  .snav-links { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0 10px 16px; }
+  .snav .grp { color: var(--text-3, #7a7974); font-size: 12px; padding: 14px 10px 4px; white-space: nowrap; }
+  .snav .grp:first-child { padding-top: 4px; }
+  .snav a.lk { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: 8px; color: var(--text-2, #52514e); text-decoration: none; white-space: nowrap; }
+  .snav a.lk svg { flex: none; }
+  .snav a.lk:hover { color: var(--text, #0b0b0b); background: var(--surface-2, #f0efec); }
+  .snav a.lk.on { color: var(--accent, #2a78d6); background: var(--accent-soft, rgba(42,120,214,.12)); font-weight: 600; }
+  .snav a:focus-visible, .snav button:focus-visible, .sntop a:focus-visible, .sntop button:focus-visible { outline: 2px solid var(--accent, #2a78d6); outline-offset: -2px; }
+  .sntop, .snav-back { display: none; }
   .stepbar { border-bottom: 1px solid var(--border, #e2e1dc); background: var(--surface-2, #f0efec); font: 13px/1.5 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; color: var(--text-2, #52514e); }
   .stepbar .in { max-width: 1200px; margin: 0 auto; padding: 7px 16px; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
   .stepbar .crumb { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
@@ -43,29 +70,78 @@
   .snpill.todo { background: var(--todo-bg, #ecebe7); color: var(--todo, #6b6a65); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .snpill.done { background: #16301a; color: #7fd17f; } :root:not([data-theme="light"]) .snpill.doing { background: #3a2c10; color: #f2c066; } :root:not([data-theme="light"]) .snpill.todo { background: #262624; color: #a8a79f; } }
   :root[data-theme="dark"] .snpill.done { background: #16301a; color: #7fd17f; } :root[data-theme="dark"] .snpill.doing { background: #3a2c10; color: #f2c066; } :root[data-theme="dark"] .snpill.todo { background: #262624; color: #a8a79f; }
-  @media (max-width: 860px) {
-    .sitenav .menu { display: inline-block; }
-    .sitenav .links { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--surface, #fcfcfb); border-bottom: 1px solid var(--border, #e2e1dc); padding: 8px 12px 12px; flex-direction: column; align-items: stretch; gap: 0; box-shadow: 0 8px 18px rgba(0,0,0,.08); }
-    .sitenav.open .links { display: flex; }
-    .sitenav .grp { margin: 8px 0 2px; }
-    .sitenav a.lk { padding: 7px 10px; }
-  }`;
+  @media (min-width: 1100px) {
+    :root.side-min .snav-head { padding: 0 10px; }
+    :root.side-min .snav-head .brand, :root.side-min .snav a.lk span { display: none; }
+    :root.side-min .snav .fold svg { transform: scaleX(-1); }
+    :root.side-min .snav .grp { height: 1px; padding: 0; margin: 8px 6px; background: var(--border, #e2e1dc); font-size: 0; }
+    :root.side-min .snav .grp:first-child { display: none; }
+  }
+  @media (max-width: 1099px) {
+    body { padding-left: 0; }
+    .sntop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px; background: var(--surface, #fcfcfb); border-bottom: 1px solid var(--border, #e2e1dc); }
+    .sntop .here { color: var(--text-2, #52514e); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .snav { width: min(280px, 84vw); visibility: hidden; transform: translateX(-100%); transition: transform .18s ease, visibility .18s; }
+    .snav a.lk { min-height: 44px; }
+    .side-open .snav { visibility: visible; transform: none; transition: transform .18s ease; box-shadow: 0 0 32px rgba(0,0,0,.2); }
+    .side-open .snav-back { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.4); }
+  }
+  @media (prefers-reduced-motion: reduce) { .snav, .side-open .snav { transition: none; } }
+  @media print { .snav, .sntop, .stepbar { display: none; } body { padding-left: 0; } }`;
   const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
 
-  // 選單
+  // 側欄選單
   let links = "", last = "";
   PAGES.forEach((p) => {
-    if (p.group !== last) { links += `<span class="grp">${esc(p.group)}</span>`; last = p.group; }
-    links += `<a class="lk${p.href === file ? " on" : ""}" href="${p.href}">${esc(p.label)}</a>`;
+    if (p.group !== last) { links += `<div class="grp">${esc(p.group)}</div>`; last = p.group; }
+    const on = p.href === file;
+    links += `<a class="lk${on ? " on" : ""}" href="${p.href}" aria-label="${esc(p.label)}"${on ? ' aria-current="page"' : ""}>${svg(p.icon)}<span>${esc(p.label)}</span></a>`;
   });
-  const nav = document.createElement("nav");
-  nav.className = "sitenav";
-  nav.setAttribute("aria-label", "全站導覽");
-  nav.innerHTML = `<div class="in"><a class="brand" href="index.html">Volvo 論文</a><div class="links">${links}</div><button class="menu" type="button" aria-expanded="false">選單</button></div>`;
-  const btn = nav.querySelector(".menu");
-  btn.addEventListener("click", () => { const open = nav.classList.toggle("open"); btn.setAttribute("aria-expanded", open); });
+  const side = document.createElement("nav");
+  side.className = "snav";
+  side.id = "sidenav";
+  side.setAttribute("aria-label", "全站導覽");
+  side.innerHTML = `<div class="snav-head"><a class="brand" href="index.html">Volvo 論文</a><button class="ibtn fold" type="button" aria-controls="sidenav">${svg("fold")}</button></div><div class="snav-links">${links}</div>`;
+
+  // 窄螢幕的上方列與遮罩
+  const here = PAGES.find((p) => p.href === file);
+  const top = document.createElement("div");
+  top.className = "sntop";
+  top.innerHTML = `<button class="ibtn" type="button" aria-label="開啟選單" aria-controls="sidenav" aria-expanded="false">${svg("menu")}</button><a class="brand" href="index.html">Volvo 論文</a><span class="here">${here ? "／ " + esc(here.label) : ""}</span>`;
+  const back = document.createElement("div");
+  back.className = "snav-back";
+
+  const fold = side.querySelector(".fold"), burger = top.querySelector(".ibtn");
+  const changed = () => dispatchEvent(new Event("layoutchange"));
+  // 收合後只剩圖示，用 title 提示頁名
+  const sync = () => {
+    const min = root.classList.contains("side-min") && !narrow.matches;
+    const text = narrow.matches ? "關閉選單" : min ? "展開側欄" : "收合側欄";
+    fold.setAttribute("aria-label", text);
+    fold.title = text;
+    fold.setAttribute("aria-expanded", !min);
+    side.querySelectorAll("a.lk").forEach((a) => { if (min) a.title = a.getAttribute("aria-label"); else a.removeAttribute("title"); });
+  };
+  const drawer = (open) => {
+    root.classList.toggle("side-open", open);
+    burger.setAttribute("aria-expanded", open);
+    (open ? fold : burger).focus();
+  };
+  fold.addEventListener("click", () => {
+    if (narrow.matches) return drawer(false);
+    const min = root.classList.toggle("side-min");
+    try { localStorage.setItem(KEY, min ? "1" : "0"); } catch (e) {}
+    sync();
+    changed();
+  });
+  burger.addEventListener("click", () => drawer(true));
+  back.addEventListener("click", () => drawer(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("side-open")) drawer(false); });
+  narrow.addEventListener("change", () => { root.classList.remove("side-open"); burger.setAttribute("aria-expanded", false); sync(); changed(); });
+  try { if (localStorage.getItem(KEY) === "1") root.classList.add("side-min"); } catch (e) {}
+  sync();
 
   // 這一頁屬於哪個步驟：找 pages 裡網址（不含 #）等於本頁的步驟，沒有錨點的優先
   let bar = null;
@@ -84,6 +160,6 @@
       bar.innerHTML = `<div class="in"><div class="crumb"><a href="index.html#steps">${esc(cur.stage)}</a><span>›</span><b>${esc(cur.id)} ${esc(cur.name)}</b><span class="snpill ${cur.status}">${STATUS[cur.status]}</span>${others}</div><span class="sp"></span><div class="pv">${prev ? go(prev, "←") : ""}${next ? go(next, "→") : ""}</div></div>`;
     }
   }
-  document.body.insertBefore(nav, document.body.firstChild);
-  if (bar) nav.insertAdjacentElement("afterend", bar);
+  document.body.prepend(...[side, back, top, bar].filter(Boolean));
+  changed();
 })();

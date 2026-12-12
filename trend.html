@@ -70,7 +70,7 @@ h1 { font-size: 26px; line-height: 1.35; margin: 2px 0 6px; }
 .chart text { fill: var(--text-3); font-size: 11px; }
 .chart .bk { cursor: pointer; }
 .chart .bk:hover rect.hit, .chart .bk.sel rect.hit { fill: var(--accent-soft); }
-.detail { position: sticky; top: 100px; scroll-margin-top: 100px; }
+.detail { position: sticky; top: 64px; scroll-margin-top: 100px; }
 .detail .empty { color: var(--text-3); font-size: 14px; }
 .detail h3 { font-size: 15px; margin: 0 0 2px; }
 .detail .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
@@ -319,6 +319,7 @@ if (T) {
   render();
   let lastW = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; render(); } });
+  addEventListener("layoutchange", render);
 } else {
   $("detail").innerHTML = '<div class="empty">找不到 trend_data.js，請先執行 dashboard/build_trend.py。</div>';
 }
