@@ -9,6 +9,7 @@
 (function () {
   const PAGES = [
     { href: "index.html", label: "研究進度", group: "首頁", icon: "home" },
+    { href: "timeline.html", label: "研究時間線", group: "首頁", icon: "clock" },
     { href: "meetings.html", label: "會議紀錄與待辦", group: "會議", icon: "notes" },
     { href: "agenda.html", label: "會議 2：討論重點", group: "會議", icon: "two" },
     { href: "discussion.html", label: "會議 1：中庸與反諷", group: "會議", icon: "one" },
@@ -22,6 +23,7 @@
   ];
   const ICONS = {
     home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    clock: '<path d="M7 4v16"/><circle cx="7" cy="7" r="2"/><circle cx="7" cy="16" r="2"/><path d="M12 7h8M12 16h6"/>',
     notes: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4M15 2v4M9 11h6M9 15h4"/>',
     one: '<path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M11 8.5l1.5-1V13.5"/>',
     two: '<path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M10.3 8.800c.5-1.5 3.4-1.4 3.4.4 0 1.3-2 2.2-3.4 4.100h3.6"/>',

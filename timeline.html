@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究時間線</title>
+<!--
+  研究時間線：依日期列出發生過的事，會議為分段點
+  資料來自 progress_data.js：發生過的事是 build_progress.py 的 EVENTS，「接下來」由 STEPS 的 doing、todo 自動列出
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefb;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --other: #b4b2a9; --neg: #e34948;
+  --ok: #0f7a0f; --ok-bg: #e3f3e3; --doing: #8a5a00; --doing-bg: #fbefd6; --todo: #6b6a65; --todo-bg: #ecebe7;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2f45;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --other: #5f5e5a; --neg: #e66767;
+    --ok: #7fd17f; --ok-bg: #16301a; --doing: #f2c066; --doing-bg: #3a2c10; --todo: #a8a79f; --todo-bg: #262624;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+  --accent: #3987e5; --accent-soft: #1d2f45;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --other: #5f5e5a; --neg: #e66767;
+  --ok: #7fd17f; --ok-bg: #16301a; --doing: #f2c066; --doing-bg: #3a2c10; --todo: #a8a79f; --todo-bg: #262624;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.7 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
+a { color: var(--accent); }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 26px; line-height: 1.35; margin: 0 0 6px; }
+.meta { color: var(--text-2); font-size: 13px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+.btn:hover { color: var(--text); }
+.views { display: inline-flex; gap: 2px; margin: 10px 0 0; padding: 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.views a { padding: 5px 14px; border-radius: 7px; color: var(--text-2); text-decoration: none; font-size: 14px; }
+.views a:hover { color: var(--text); }
+.views a[aria-current] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 16px 18px; }
+
+/* 上方縮圖：依實際天數的比例，一根柱子是一天 */
+.ov { margin-top: 20px; }
+.ov p { margin: 0 0 10px; font-size: 13px; color: var(--text-2); }
+.strip { position: relative; height: 104px; margin: 0 8px; }
+.strip .base { position: absolute; left: -8px; right: -8px; bottom: 22px; border-top: 1px solid var(--border); }
+.strip .day { position: absolute; bottom: 23px; width: 8px; margin-left: -4px; display: flex; flex-direction: column-reverse; gap: 2px; }
+.strip .day i { height: 9px; border-radius: 2px; background: var(--c); }
+.strip .mt { position: absolute; top: 0; bottom: 22px; border-left: 1.5px dashed var(--text-3); }
+.strip .mt span { position: absolute; top: -3px; left: 6px; font-size: 12px; white-space: nowrap; color: var(--text); }
+.strip .mt.now { border-left-color: var(--accent); border-left-style: solid; }
+.strip .mt.now span { left: auto; right: 6px; }
+.strip .tk { position: absolute; bottom: 0; font-size: 12px; color: var(--text-3); transform: translateX(-50%); white-space: nowrap; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; }
+.chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.chips i, .ty i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 時間線本體：左邊日期、中間軸線、右邊內容 */
+.tl { --dw: 74px; --ax: 28px; margin-top: 14px; }
+.ph { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 12px; margin: 30px 0 8px; }
+.ph h2 { font-size: 19px; line-height: 1.45; margin: 0; }
+.ph span { color: var(--text-3); font-size: 13px; }
+.row { display: grid; grid-template-columns: var(--dw) var(--ax) minmax(0, 1fr); }
+.row .dt { text-align: right; padding-top: 9px; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.row .dt b { font-weight: 600; }
+.row .dt small { display: block; color: var(--text-3); font-size: 12px; }
+.row .ax { position: relative; }
+.row .ax::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px solid var(--border); margin-left: -1px; }
+.row .ax::after { content: ""; position: absolute; left: 50%; top: 14px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px var(--bg); }
+.row .ct { padding: 8px 0 14px 8px; }
+.row .ct b { font-size: 16px; line-height: 1.5; }
+.row .ty { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; color: var(--text-3); font-size: 12px; white-space: nowrap; }
+.row .ct p { margin: 2px 0 0; color: var(--text-2); max-width: 42em; }
+.lk a { display: inline-block; margin: 4px 16px 0 0; font-size: 14px; }
+.row.meet .ct { margin: 6px 0 10px 8px; padding: 12px 16px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+.row.meet .dt { padding-top: 19px; }
+.row.meet .ax::after { top: 22px; width: 18px; height: 18px; margin-left: -9px; }
+.row.meet .ct b { font-size: 17px; }
+.gap .ct { padding: 6px 0 12px 8px; color: var(--text-3); font-size: 13px; }
+.gap .ax::before { border-left-style: dashed; border-color: var(--text-3); opacity: .6; }
+.gap .ax::after { display: none; }
+.nowr .ax::after { background: var(--bg); border: 3px solid var(--accent); width: 16px; height: 16px; margin-left: -8px; }
+.nowr .ct b, .nowr .dt b { color: var(--accent); }
+.nxt .ax::before { border-left-style: dashed; }
+.nxt.end .ax::before { bottom: auto; height: 20px; }
+.nxt .ax::after { background: var(--bg); border: 2px solid var(--text-3); }
+.nxt .ct > b { display: block; margin-bottom: 4px; }
+.todo { list-style: none; margin: 0; padding: 0; }
+.todo li { padding: 7px 0; border-top: 1px solid var(--grid); }
+.todo li:first-child { border-top: 0; }
+.todo .id { display: inline-block; min-width: 3.6em; color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.todo .lk { padding-left: 3.4em; }
+.todo small { display: block; padding-left: calc(3.6em * 13 / 12.5); color: var(--text-3); font-size: 13px; }
+footer { margin-top: 36px; font-size: 13px; color: var(--text-3); }
+@media (max-width: 600px) {
+  h1 { font-size: 22px; }
+  .card { padding: 14px; }
+  .tl { --dw: 46px; --ax: 24px; }
+  .row .dt { font-size: 13px; }
+  .row .ct, .gap .ct { padding-left: 4px; }
+  .row.meet .ct { margin-left: 4px; padding: 10px 14px 12px; }
+  .strip .day { width: 5px; margin-left: -2.5px; }
+  .todo small, .todo .lk { padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>研究時間線</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深淺色</button>
+  </header>
+  <nav class="views" aria-label="查看方式"><a href="index.html">依步驟看</a><a href="timeline.html" aria-current="page">依時間看</a></nav>
+
+  <div class="card ov">
+    <p>每一格是一件事，左右距離照實際天數。</p>
+    <div class="strip" id="strip" role="img"></div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="只看某一類"></div>
+  <div class="tl" id="tl"></div>
+  <footer>日期是成果完成或記錄下來的日子，實際開始的時間可能更早。會議以開會當天為準。</footer>
+</div>
+
+<script src="progress_data.js"></script>
+<script>
+const D = window.PROGRESS_DATA;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const COLORS = { "會議": "--text", "規劃": "--other", "資料": "--s1", "標註": "--s2", "分析": "--s3" };
+const num = (d) => Date.UTC(...d.split("-").map((v, i) => (i === 1 ? v - 1 : +v))) / 864e5;
+const md = (d) => d.split("-").slice(1).map(Number).join("/");
+const wk = (d) => "週" + "日一二三四五六"[new Date(num(d) * 864e5).getUTCDay()];
+const c = (t) => `style="--c:var(${COLORS[t] || "--other"})"`;
+const links = (p) => (p && p.length ? `<div class="lk">${p.map((x) => `<a href="${esc(x.href)}">${esc(x.label)} →</a>`).join("")}</div>` : "");
+let only = "";
+
+// 左右距離照實際天數；會議與「現在」畫成直線
+function strip(E, today) {
+  const a = num(E[0].date), span = Math.max(1, num(today) - a), x = (d) => ((num(d) - a) / span) * 100;
+  const days = {};
+  E.forEach((e) => (days[e.date] = days[e.date] || []).push(e));
+  let h = '<div class="base"></div>';
+  E.filter((e) => e.type === "會議").forEach((e) => { h += `<div class="mt" style="left:${x(e.date)}%"><span>${esc(e.title.split("：")[0])}</span></div>`; });
+  h += '<div class="mt now" style="left:100%"><span>現在</span></div>';
+  Object.entries(days).forEach(([d, es]) => { h += `<div class="day" style="left:${x(d)}%" title="${md(d)}：${esc(es.map((e) => e.title).join("、"))}">${es.map((e) => `<i ${c(e.type)}></i>`).join("")}</div>`; });
+  const t = new Date(a * 864e5);
+  for (let m = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 1)); m / 864e5 < a + span; m.setUTCMonth(m.getUTCMonth() + 1)) {
+    h += `<span class="tk" style="left:${((m / 864e5 - a) / span) * 100}%">${m.getUTCMonth() + 1} 月</span>`;
+  }
+  $("strip").innerHTML = h;
+  $("strip").setAttribute("aria-label", `${md(E[0].date)} 到 ${md(today)} 的 ${E.length} 件事，依日期排列，詳細內容在下方`);
+}
+
+function render(E, today) {
+  document.querySelectorAll("#chips button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === only));
+  // 以會議分段：每一段是會議之後、到下一次會議（含）為止
+  const phases = [[]];
+  E.forEach((e) => { phases[phases.length - 1].push(e); if (e.type === "會議") phases.push([]); });
+  const name = (e) => e.title.split("：")[0];
+  let prev = null, last = null, h = "";
+  phases.forEach((list) => {
+    const meet = list.find((e) => e.type === "會議"), show = list.filter((e) => !only || e.type === only);
+    if (list.length && show.length) {
+      const title = !prev ? `開始到${name(meet)}` : meet ? `${name(prev)}之後，到${name(meet)}` : `${name(prev)}之後`;
+      h += `<div class="ph"><h2>${esc(title)}</h2><span>${md(prev ? prev.date : list[0].date)}～${meet ? md(meet.date) : "現在"}，${show.length} 件事</span></div>`;
+      show.forEach((e) => {
+        const gap = last ? num(e.date) - num(last) : 0;
+        if (gap >= 7) h += `<div class="row gap"><div></div><div class="ax"></div><div class="ct">隔了 ${gap} 天</div></div>`;
+        const m = e.type === "會議";
+        h += `<div class="row${m ? " meet" : ""}" ${c(e.type)}><div class="dt">${e.date !== last || m ? `<b>${md(e.date)}</b><small>${wk(e.date)}</small>` : ""}</div><div class="ax"></div><div class="ct"><b>${esc(e.title)}</b><span class="ty"><i></i>${esc(e.type)}</span><p>${esc(e.text)}</p>${links(e.pages)}</div></div>`;
+        last = e.date;
+      });
+    }
+    if (meet) prev = meet;
+  });
+  if (!only) {
+    const items = D.steps.flatMap((s) => s.items);
+    const li = (st) => items.filter((it) => it.status === st).map((it) => `<li><span class="id">${esc(it.id)}</span>${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ""}${links(it.pages)}</li>`).join("");
+    h += `<div class="ph" id="now"><h2>現在與接下來</h2><span>還沒有日期，依研究步驟排列</span></div>`
+      + `<div class="row nowr"><div class="dt"><b>${md(today)}</b></div><div class="ax"></div><div class="ct"><b>進行中</b><ul class="todo">${li("doing")}</ul></div></div>`
+      + `<div class="row nxt end"><div class="dt"></div><div class="ax"></div><div class="ct"><b>還沒開始</b><ul class="todo">${li("todo")}</ul></div></div>`;
+  }
+  $("tl").innerHTML = h;
+}
+
+if (D && D.events) {
+  const E = D.events.slice().sort((a, b) => num(a.date) - num(b.date)), today = D.generated_at.slice(0, 10);
+  $("meta").textContent = `${E[0].date} 開始，到 ${today} 共 ${num(today) - num(E[0].date) + 1} 天、${E.length} 件事`;
+  strip(E, today);
+  $("chips").innerHTML = `<button type="button" data-v="">全部</button>` + Object.keys(COLORS).map((t) => `<button type="button" data-v="${t}" ${c(t)}><i></i>${t}</button>`).join("");
+  $("chips").onclick = (e) => { const b = e.target.closest("button"); if (b) { only = b.dataset.v; render(E, today); } };
+  render(E, today);
+} else {
+  $("meta").textContent = "找不到資料，請先執行 dashboard/build_progress.py。";
+}
+$("themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="nav.js"></script>
+</body>
+</html>
