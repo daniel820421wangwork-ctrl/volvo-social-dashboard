@@ -123,7 +123,7 @@ ul.notes li { margin: 5px 0; }
     <button class="btn" id="themeBtn" type="button">切換深淺色</button>
   </header>
 
-  <p class="sum">「談到中國吉利與品牌形象時，反諷比較多」這個結論，在五組配置中有四組成立，換成 LDA、NMF、K-means 也都高於平均，其中 LDA 最弱。但主題的邊界不穩定：參數不變、只換隨機種子，分組就會差很多，所以只採用多次執行都成立的結論。</p>
+  <p class="sum">「談到中國吉利與品牌形象時，反諷比較多」這個結論，在五組配置中有四組成立，換成 NMF、K-means 也成立，LDA 較弱，Google 的向量模型則分得太粗，看不出來。但主題的邊界不穩定：參數不變、只換隨機種子，分組就會差很多，所以只採用多次執行都成立的結論。</p>
   <div class="callout"><b>這裡的反諷還不是定論。</b>反諷候選是用關鍵字規則抓的，試標時約一半是真的反諷；規則裡有「神車」「耐撞」這類詞，也會影響哪些話題的比例偏高。之後要改用模型判斷的結果重算。</div>
 
   <section>
@@ -147,7 +147,7 @@ ul.notes li { margin: 5px 0; }
 
   <section id="models">
     <h2>換成其他模型呢</h2>
-    <p class="lead">同一批推文改用三種其他方法，主題數都設為 30，每種跑 3 個隨機種子。表中的範圍是 3 次的最低到最高。</p>
+    <p class="lead">同一批推文改用四種其他做法，主題數都設為 30，每種跑 3 個隨機種子。表中的範圍是 3 次的最低到最高。</p>
     <div class="cfg" id="mdCfg"></div>
     <div class="card scroll" style="margin-top:12px"><table class="mt" id="md"></table></div>
     <div class="lg" id="mdLg"></div>
@@ -181,6 +181,7 @@ const INFO = {
 };
 // 其他模型：[怎麼分, 和 BERTopic 差在哪, 結果]
 const MODELS = {
+  "EmbeddingGemma 2": ["BERTopic 的參數不變，只把 BGE-M3 換成 Google 的向量模型", "懂語意，測試結論是不是只有 BGE-M3 才有", "車款名稱分得很細，但其他內容擠在一起，最大的主題占約四分之一。"],
   "LDA": ["看哪些詞常一起出現，把推文拆成幾個主題", "傳統方法，不懂語意", "推文太短，詞太少，主題多半看不出在講什麼，換個種子就大不相同。"],
   "NMF": ["和 LDA 一樣只看詞，但降低常見詞的影響", "傳統方法，不懂語意", "主題比 LDA 清楚，但沒有共同詞的推文容易分錯。"],
   "K-means": ["沿用 BGE-M3 的向量，只換分群方法", "懂語意，但每則都一定要歸類", "大小平均、關鍵詞最連貫，但不同主題的關鍵詞重複較多。"],
@@ -227,8 +228,8 @@ if (C) {
     const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2).replace("-", "−");
     const cell = (m, t) => { const v = m.runs.map((r) => r.themes[t]).filter(Boolean).map((x) => x.ratio); return `<td class="d${bin(v.reduce((a, b) => a + b, 0) / v.length)}">${rng(v, f1)}</td>`; };
     $("md").innerHTML = `<thead><tr><th></th><th scope="col">中國吉利與品牌形象<br>反諷倍數</th><th scope="col">ACC、怠速熄火<br>反諷倍數</th><th scope="col">關鍵詞連貫度</th><th scope="col">關鍵詞不重複率</th><th scope="col">換種子後的相似度</th><th scope="col">未歸類</th></tr></thead><tbody>`
-      + C.models.map((m) => `<tr><th scope="row">${esc(m.name)}${m === C.models[0] ? "（目前使用）" : ""}</th>${cell(m, C.themes[0])}${cell(m, "ACC、怠速熄火")}<td>${rng(m.runs.map((r) => r.npmi), f2)}</td><td>${rng(m.runs.map((r) => r.diversity), pct)}</td><td>${rng(m.seed_ari, f2)}</td><td>${rng(m.runs.map((r) => r.noise), pct)}</td></tr>`).join("") + "</tbody>";
-    $("mdLg").innerHTML = "<span>顏色依 3 次的平均倍數，和上面的表相同。NMF 的計算起點幾乎固定，所以換種子變化小，不代表它分得比較對。</span>";
+      + C.models.map((m) => `<tr><th scope="row">${esc(m.name)}${m === C.models[0] ? "＋BGE-M3<br>（目前使用）" : ""}</th>${cell(m, C.themes[0])}${cell(m, "ACC、怠速熄火")}<td>${rng(m.runs.map((r) => r.npmi), f2)}</td><td>${rng(m.runs.map((r) => r.diversity), pct)}</td><td>${rng(m.seed_ari, f2)}</td><td>${rng(m.runs.map((r) => r.noise), pct)}</td></tr>`).join("") + "</tbody>";
+    $("mdLg").innerHTML = "<span>顏色依 3 次的平均倍數，和上面的表相同。NMF 的計算起點幾乎固定，所以換種子變化小，不代表它分得比較對。EmbeddingGemma 2 的 3 次中有 2 次，中國吉利只混在很大的主題裡，算進來的推文多達六成，所以它的倍數不能用來支持或推翻結論。</span>";
   }
   $("seg").innerHTML = C.configs.filter((c) => !ctrl(c.name)).concat((C.models || []).slice(1)).map((c) => `<button type="button" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join("");
   $("seg").onclick = (e) => { const b = e.target.closest("button"); if (b) { sel = b.dataset.v; all = false; topics(); } };
@@ -236,9 +237,10 @@ if (C) {
   topics();
 
   $("notes").innerHTML = [
-    "<b>主題模型繼續用 BERTopic</b>。LDA 可以寫進論文當傳統方法的基準；K-means 的關鍵詞更連貫，值得再比較。這裡還沒有人工檢查主題分得對不對，所以不能說哪個模型比較正確。",
+    "<b>主題模型繼續用 BERTopic 加 BGE-M3</b>。換成 EmbeddingGemma 2，關鍵詞沒有更連貫，大主題反而更混雜。LDA 可以寫進論文當傳統方法的基準；K-means 的關鍵詞更連貫，值得再比較。這裡還沒有人工檢查主題分得對不對，所以不能說哪個模型比較正確。",
     "<b>主要參數維持基準設定</b>，用「嚴格歸類」檢查結論穩不穩，用「分細」補找小議題。",
     `<b>約一半的推文原本分不進任何主題。</b>基準設定下有 ${pct(base.noise_before)} 的推文一開始沒有歸類，是後來依相似度併進最接近的主題，論文要寫清楚這一步。`,
+    `<b>換向量模型時，併入門檻沒有重新校正。</b>EmbeddingGemma 2 的相似度普遍偏高，0.55 的門檻等於全部併入。併入之前，它有 ${Math.round(Math.min(...C.models[1].noise_before) * 100)}%～${Math.round(Math.max(...C.models[1].noise_before) * 100)}% 的推文未歸類，BGE-M3 約一半。`,
     "<b>有兩種設定試過但不能用。</b>沿用原本的選群方式（eom）時，「一個主題最少 200 則」和「參考 50 個鄰居」都會讓約 99% 的推文擠成同一個主題。所以「看大局」同時換了選群方式，並多跑一組「只換選群方式」當對照。",
     "<b>關鍵詞連貫度（NPMI）</b>看同一主題的關鍵詞會不會出現在同一則推文，數字越高越好。推文很短，所以各組都是負的，只適合互相比較。",
     "話題是用每個主題的前 5 個關鍵詞歸類的，例如出現「中國」「吉利」「沃爾沃」就算中國吉利與品牌形象，所以會包含少量其他內容。",
