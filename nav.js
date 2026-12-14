@@ -13,6 +13,7 @@
     { href: "discussion.html", label: "會議 1：中庸與反諷", group: "會議", icon: "one" },
     { href: "browse.html", label: "資料瀏覽", group: "資料", icon: "search" },
     { href: "blind.html", label: "人工盲標", group: "標註", icon: "pen" },
+    { href: "kappa.html", label: "模型一致性", group: "標註", icon: "grid" },
     { href: "review.html", label: "AI 試標檢查", group: "標註", icon: "check" },
     { href: "topic_map.html", label: "主題地圖", group: "分析", icon: "map" },
     { href: "trend.html", label: "議題趨勢", group: "分析", icon: "trend" },
@@ -27,6 +28,7 @@
     pen: '<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><path d="M13.5 7l3.5 3.5"/>',
     map: '<circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="7" r="1.8"/><circle cx="15" cy="16" r="3"/><circle cx="6.5" cy="17" r="1.5"/>',
     trend: '<path d="M4 4v16h16"/><path d="M7.5 15l4-4.5 3 2.500L20 7"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     fold: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14M16 9.500L13.5 12l2.5 2.5"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   };

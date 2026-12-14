@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型一致性（Kappa）</title>
+<!--
+  多個語言模型判讀同一批 100 則試標句的一致性
+  資料來自 kappa_data.js（由 03_程式碼/dashboard/build_kappa.py 產生，只有整體統計，不含題目與逐題答案）
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #6f6e69;
+  --accent: #2a78d6; --accent-soft: #e3eefb; --range: #a9cbf1;
+  --h1: #cce3fd; --h2: #9dc8f7; --h3: #6aabf1; --h4: #2370cd; --h5: #0f4a96;
+  --t1: #0b0b0b; --t2: #0b0b0b; --t3: #0b0b0b; --t4: #fff; --t5: #fff;
+  --warn-bg: #fbefd6; --warn: #8a5a00;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #98978f;
+    --accent: #3987e5; --accent-soft: #1d2f45; --range: #27507f;
+    --h1: #12305a; --h2: #1757ac; --h3: #2370cd; --h4: #6aabf1; --h5: #b6d5f8;
+    --t1: #fff; --t2: #fff; --t3: #fff; --t4: #0b0b0b; --t5: #0b0b0b;
+    --warn-bg: #3a2c10; --warn: #f2c066;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #98978f;
+  --accent: #3987e5; --accent-soft: #1d2f45; --range: #27507f;
+  --h1: #12305a; --h2: #1757ac; --h3: #2370cd; --h4: #6aabf1; --h5: #b6d5f8;
+  --t1: #fff; --t2: #fff; --t3: #fff; --t4: #0b0b0b; --t5: #0b0b0b;
+  --warn-bg: #3a2c10; --warn: #f2c066;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.7 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 80px; }
+a { color: var(--accent); }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 26px; line-height: 1.35; margin: 0 0 6px; }
+h2 { font-size: 19px; line-height: 1.45; margin: 0 0 4px; }
+section { margin-top: 36px; }
+.meta { color: var(--text-2); font-size: 13px; }
+.lead { color: var(--text-2); font-size: 14px; margin: 0 0 12px; max-width: 46em; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+.btn:hover { color: var(--text); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+.sum { font-size: 17px; line-height: 1.75; margin: 18px 0 0; max-width: 42em; }
+.callout { background: var(--warn-bg); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin: 18px 0 0; }
+.callout b { color: var(--warn); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13px; color: var(--text-2); margin: 20px 0 0; }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+.seg button { font: inherit; font-size: 13px; min-height: 32px; border: 0; background: none; color: var(--text-2); padding: 4px 12px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+button:focus-visible, td.c:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.two h3, .card > h3 { font-size: 15px; margin: 0; }
+.sub { font-size: 13px; color: var(--text-3); margin-bottom: 8px; }
+/* 點與信賴區間 */
+.dp { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 2.6em; align-items: center; column-gap: 10px; font-size: 14px; min-height: 34px; }
+.dp .v { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dp .plot { position: relative; height: 34px; }
+.dp .plot::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--grid); }
+.dp .ci { position: absolute; top: calc(50% - 3px); height: 6px; border-radius: 3px; background: var(--range); }
+.dp .dot { position: absolute; top: calc(50% - 6px); width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+.dp .tg { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--text-3); }
+.dp.axis { min-height: 20px; font-size: 12px; color: var(--text-3); }
+.dp.axis .plot { height: 20px; }
+.dp.axis .plot::before { display: none; }
+.dp.axis .plot span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.dp.axis .plot span.end { transform: translateX(-100%); }
+.dp.axis .plot span.start { transform: none; }
+/* 題數長條 */
+.bars { display: grid; gap: 6px; font-size: 14px; }
+.bars .r { display: grid; grid-template-columns: 6.6em minmax(0, 1fr) 3em; gap: 10px; align-items: center; }
+.bars .tr { height: 18px; }
+.bars .tr i { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+.bars .n { text-align: right; font-variant-numeric: tabular-nums; }
+/* 矩陣 */
+.scroll { overflow-x: auto; }
+table { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th { font-weight: 400; color: var(--text-2); }
+.mx { table-layout: fixed; }
+.mx th.rh { width: 170px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx th.ch { text-align: center; }
+.mx th i { font-style: normal; display: inline-block; min-width: 1.3em; color: var(--text-3); }
+.mx td { height: 36px; text-align: center; border-radius: 4px; padding: 0; }
+.mx td.self { color: var(--text-3); }
+.mx td.c { cursor: default; }
+.mx td.c:hover { box-shadow: 0 0 0 2px var(--text); }
+.lg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin: 10px 0 0; }
+.lg span { display: inline-flex; align-items: center; gap: 5px; }
+.lg i { width: 14px; height: 12px; border-radius: 3px; }
+.b1 { background: var(--h1); color: var(--t1); } .b2 { background: var(--h2); color: var(--t2); } .b3 { background: var(--h3); color: var(--t3); }
+.b4 { background: var(--h4); color: var(--t4); } .b5 { background: var(--h5); color: var(--t5); }
+.tc { border-spacing: 0; min-width: 560px; }
+.tc th, .tc td { padding: 7px 8px; text-align: left; border-top: 1px solid var(--grid); }
+.tc thead th { border-top: 0; color: var(--text-3); }
+.tc tbody th { color: var(--text); white-space: nowrap; }
+.tc td { width: 15%; }
+.tc .m { display: flex; align-items: center; gap: 8px; }
+.tc .m b { font-weight: 400; min-width: 1.5em; text-align: right; }
+.tc .m i { height: 10px; min-width: 2px; background: var(--accent); border-radius: 0 3px 3px 0; }
+ul.notes { margin: 0; padding-left: 20px; max-width: 46em; }
+ul.notes li { margin: 5px 0; }
+.tip { position: fixed; pointer-events: none; z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.6; box-shadow: 0 4px 14px rgba(0,0,0,.14); display: none; max-width: 280px; }
+.tip b { display: block; font-size: 13px; }
+@media (max-width: 760px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 22px; }
+  .sum { font-size: 16px; }
+}
+@media (max-width: 600px) {
+  .mx .nm { display: none; }
+  .mx th.rh { width: 22px; }
+  .mx { border-spacing: 1px; font-size: 11px; }
+  .card { padding: 12px; }
+  .key { display: block !important; }
+}
+.key span { display: inline-block; white-space: nowrap; margin-right: 12px; }
+.key { display: none; font-size: 13px; color: var(--text-2); margin: 0 0 8px; }
+</style>
+<script src="kappa_data.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>不同語言模型的判讀有多一致？</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深淺色</button>
+  </header>
+
+  <p class="sum" id="sum"></p>
+  <div class="callout"><b>一致不等於正確。</b>不同模型可能犯同樣的錯，要等<a href="blind.html">人工盲標</a>完成，才能知道哪個模型判得對。在那之前，本頁只放整體數字，不顯示題目和各模型的逐題答案，以免影響盲標。</div>
+
+  <div class="controls" id="setCtl"><span>計算範圍</span><span class="seg" id="segSet"></span><span id="setNote"></span></div>
+
+  <section>
+    <h2>對象和方面很一致，類型還沒到目標</h2>
+    <p class="lead" id="fleissLead"></p>
+    <div class="two">
+      <div class="card"><h3>各欄位的 Kappa</h3><div class="sub">所有答案一起比較（Fleiss' Kappa）</div><div id="dpField"></div></div>
+      <div class="card"><h3>五種類型分開看</h3><div class="sub">只問「是不是這一類」的 Kappa</div><div id="dpType"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>有多少題大家答案一樣</h2>
+    <p class="lead" id="agreeLead"></p>
+    <div class="card"><div class="bars" id="agree"></div></div>
+  </section>
+
+  <section>
+    <h2>哪些模型彼此最像</h2>
+    <p class="lead">每一格是兩份答案之間的 Cohen's Kappa，顏色越深（深色模式為越亮）代表越一致。移到或點選格子可看一致的題數與信賴區間。</p>
+    <div class="controls" style="margin:0 0 10px"><span>比較欄位</span><span class="seg" id="segField"></span></div>
+    <div class="card">
+      <p class="key" id="mxKey"></p>
+      <table class="mx" id="mx"></table>
+      <div class="lg" id="mxLg"></div>
+    </div>
+    <p class="lead" id="mxLead" style="margin-top:10px"></p>
+  </section>
+
+  <section>
+    <h2>每個模型的判讀傾向</h2>
+    <p class="lead" id="tcLead"></p>
+    <div class="card scroll"><table class="tc" id="tc"></table></div>
+  </section>
+
+  <section>
+    <h2>怎麼看這些數字</h2>
+    <ul class="notes" id="notes"></ul>
+  </section>
+</div>
+<div class="tip" id="tip" role="status"></div>
+
+<script>
+const K = window.KAPPA_DATA;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f2 = (v) => v.toFixed(2);
+const state = { set: "all", field: "類型" };
+
+const tip = $("tip");
+function showTip(el, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+  tip.style.top = (r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+function bindTips(root) {
+  root.querySelectorAll("[data-tip]").forEach((el) => {
+    const on = () => showTip(el, el.dataset.tip);
+    el.addEventListener("mouseenter", on); el.addEventListener("focus", on); el.addEventListener("click", on);
+    el.addEventListener("mouseleave", hideTip); el.addEventListener("blur", hideTip);
+  });
+}
+addEventListener("scroll", hideTip, { passive: true });
+
+// Kappa（點）與 95% 信賴區間（橫條），虛線是目標
+function dotPlot(el, data) {
+  const at = (v) => Math.max(0, Math.min(1, v)) * 100;
+  el.innerHTML = Object.entries(data).map(([name, s]) => s
+    ? `<div class="dp" data-tip="${esc(`<b>${name}　${f2(s[0])}</b>95% 信賴區間 ${f2(s[1])}～${f2(s[2])}`)}"><span>${esc(name)}</span><div class="plot"><i class="tg" style="left:${at(K.target)}%"></i><i class="ci" style="left:${at(s[1])}%;width:${at(s[2]) - at(s[1])}%"></i><i class="dot" style="left:${at(s[0])}%"></i></div><span class="v">${f2(s[0])}</span></div>`
+    : `<div class="dp"><span>${esc(name)}</span><span>無法計算</span></div>`).join("") +
+    `<div class="dp axis"><span></span><div class="plot"><span class="start" style="left:0">0</span><span style="left:50%">0.5</span><span style="left:${at(K.target)}%">目標 ${K.target}</span></div></div>`;
+  bindTips(el);
+}
+
+const BINS = [[-1, "低於 0.50"], [0.5, "0.50～0.59"], [0.6, "0.60～0.69"], [0.7, "0.70～0.81"], [K ? K.target : 0.82, `${K ? K.target : 0.82} 以上（達目標）`]];
+const bin = (v) => { let b = 1; BINS.forEach(([lo], i) => { if (v >= lo) b = i + 1; }); return b; };
+
+function matrix(models) {
+  const get = (a, b) => K.pairs.find((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a)).fields[state.field];
+  let h = `<thead><tr><th class="rh"></th>${models.map((m, i) => `<th class="ch" scope="col" aria-label="${esc(m)}">${i + 1}</th>`).join("")}</tr></thead><tbody>`;
+  models.forEach((a, i) => {
+    h += `<tr><th class="rh" scope="row" title="${esc(a)}"><i>${i + 1}</i><span class="nm">${esc(a)}</span></th>`;
+    models.forEach((b, j) => {
+      if (i === j) { h += `<td class="self" aria-label="同一份">–</td>`; return; }
+      const c = get(a, b);
+      if (!c.k) { h += `<td class="self">無</td>`; return; }
+      h += `<td class="c b${bin(c.k[0])}" tabindex="0" data-tip="${esc(`<b>${esc(a)} × ${esc(b)}</b>${state.field}：Kappa ${f2(c.k[0])}（95% 信賴區間 ${f2(c.k[1])}～${f2(c.k[2])}）<br>${K.n} 題中 ${c.same} 題相同`)}">${f2(c.k[0])}</td>`;
+    });
+    h += "</tr>";
+  });
+  $("mx").innerHTML = h + "</tbody>";
+  $("mx").setAttribute("aria-label", `各模型兩兩之間的 ${state.field} Kappa`);
+  $("mxKey").innerHTML = models.map((m, i) => `<span>${i + 1} ${esc(m)}</span>`).join(" ");
+  $("mxLg").innerHTML = BINS.map(([, t], i) => `<span><i class="b${i + 1}"></i>${t}</span>`).join("");
+  bindTips($("mx"));
+  const list = K.pairs.filter((p) => models.includes(p.a) && models.includes(p.b) && p.fields[state.field].k)
+    .map((p) => ({ n: `${p.a} 和 ${p.b}`, k: p.fields[state.field].k[0] })).sort((x, y) => y.k - x.k);
+  const ok = list.filter((x) => x.k >= K.target).length, hi = list[0], lo = list[list.length - 1];
+  $("mxLead").textContent = `「${state.field}」的 ${list.length} 組比較中，${ok ? `${ok} 組` : "沒有任何一組"}達到 ${K.target}。最一致的是 ${hi.n}（${f2(hi.k)}），最不一致的是 ${lo.n}（${f2(lo.k)}）。`;
+}
+
+function render() {
+  hideTip();
+  const S = K[state.set], m = S.models.length;
+  document.querySelectorAll("#segSet button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === state.set));
+  document.querySelectorAll("#segField button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === state.field));
+  const t = S.fleiss["類型"], passed = Object.entries(S.fleiss).filter(([, v]) => v && v[0] >= K.target).map(([k]) => k);
+  $("sum").innerHTML = `${m} 份答案判讀類型（反諷、中庸、正面、負面、無評價）的整體 Kappa 是 <b>${f2(t[0])}</b>，低於研究計畫的目標 ${K.target}。模型對「在講誰、講什麼」看法接近，對「用什麼語氣講」比較分歧。`;
+  $("fleissLead").textContent = `圓點是 Kappa，淺色橫條是 95% 信賴區間，虛線是目標 ${K.target}。${passed.length ? `達到目標的有：${passed.join("、")}。` : `最接近的是${Object.entries(S.fleiss).sort((x, y) => y[1][0] - x[1][0]).slice(0, 2).map(([k, v]) => `${k}（${v[0].toFixed(3)}）`).join("和")}，都還差一點。`}「正面」和「無評價」的題數少，區間特別寬，數字較不穩定。`;
+  dotPlot($("dpField"), S.fleiss);
+  dotPlot($("dpType"), S.by_type);
+  const full = S.agree[m] || 0;
+  $("agreeLead").textContent = `${K.n} 題中，有 ${full} 題的類型 ${m} 份答案完全相同，其餘 ${K.n - full} 題至少有一份不同。分歧大的題目，等盲標完成後可以優先討論。`;
+  const max = Math.max(...Object.values(S.agree));
+  $("agree").innerHTML = Object.entries(S.agree).sort((a, b) => b[0] - a[0]).map(([k, n]) =>
+    `<div class="r"><span>${+k === m ? `${m} 份全部相同` : `最多 ${k} 份相同`}</span><div class="tr"><i style="width:${n / max * 100}%"></i></div><span class="n">${n} 題</span></div>`).join("");
+  matrix(S.models);
+  const mx = Math.max(...S.models.flatMap((n) => K.type_counts[n]));
+  const range = (i) => { const v = S.models.map((n) => K.type_counts[n][i]); return `${Math.min(...v)} 到 ${Math.max(...v)} 題`; };
+  $("tcLead").textContent = `同樣 ${K.n} 題，判成反諷的有 ${range(K.types.indexOf("反諷"))}，判成中庸的有 ${range(K.types.indexOf("中庸"))}。`;
+  $("tc").innerHTML = `<thead><tr><th>模型（題數）</th>${K.types.map((x) => `<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>` +
+    S.models.map((n) => `<tr><th scope="row">${esc(n)}</th>${K.type_counts[n].map((c) => `<td><div class="m"><b>${c}</b><i style="width:${c / mx * 60}%"></i></div></td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+
+if (K) {
+  const nAll = K.all.models.length, nD = K.distinct.models.length, vs = Object.entries(K.variants);
+  $("meta").textContent = `${nAll} 份語言模型答案，各判讀相同的 ${K.n} 則 PTT 推文，答案日期 ${K.labeled_at}`;
+  if (vs.length) {
+    $("segSet").innerHTML = `<button type="button" data-v="all">全部 ${nAll} 份</button><button type="button" data-v="distinct">只計 ${nD} 個不同模型</button>`;
+    $("setNote").textContent = vs.map(([v, o]) => `${v} 和 ${o} 是同一個模型`).join("；");
+  } else $("setCtl").remove();
+  $("segField").innerHTML = K.fields.map((f) => `<button type="button" data-v="${f}">${f}</button>`).join("");
+  $("notes").innerHTML = [
+    "<b>Kappa</b> 是扣掉「碰巧答一樣」之後的一致程度。1 代表完全一致，0 代表和亂猜差不多。",
+    "兩份答案比較用 Cohen's Kappa，三份以上一起比較用 Fleiss' Kappa。",
+    `每個模型都拿到同樣的題目、上下文、判斷標準和提示詞。作答是在對話介面上傳檔案完成，不是用 API，無法固定溫度，重做一次結果可能略有不同。`,
+    vs.length ? `同一個模型用不同設定作答，答案自然比較像。兩份都算進去時，類型 Kappa 是 ${f2(K.all.fleiss["類型"][0])}；只計不同模型時是 ${f2(K.distinct.fleiss["類型"][0])}。` : "",
+    `這 ${K.n} 題是從反諷候選、中庸候選中挑出來的，本來就比較難判斷，不能代表所有推文。`,
+  ].filter(Boolean).map((x) => `<li>${x}</li>`).join("");
+  $("segSet").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { state.set = b.dataset.v; render(); } });
+  $("segField").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { state.field = b.dataset.v; render(); } });
+  render();
+} else {
+  $("sum").textContent = "找不到 kappa_data.js，請先執行 dashboard/build_kappa.py。";
+}
+$("themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="progress_data.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
