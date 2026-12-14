@@ -65,6 +65,7 @@ button:focus-visible, td.c:focus-visible { outline: 2px solid var(--accent); out
 .sub { font-size: 13px; color: var(--text-3); margin-bottom: 8px; }
 .cfg { display: grid; gap: 10px; }
 .cfg .c { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) minmax(0, 1fr) 5.5em; gap: 4px 18px; align-items: start; }
+#mdCfg .c { grid-template-columns: 9.5em minmax(0, 1fr) minmax(0, 1.25fr); }
 .cfg b.nm { font-size: 15px; }
 .cfg small { display: block; color: var(--text-3); font-size: 12px; }
 .cfg .v { font-size: 13px; font-weight: 600; text-align: right; }
@@ -102,7 +103,7 @@ ul.notes { margin: 0; padding-left: 20px; max-width: 46em; }
 ul.notes li { margin: 5px 0; }
 @media (max-width: 760px) {
   h1 { font-size: 22px; } .sum { font-size: 16px; }
-  .cfg .c { grid-template-columns: minmax(0, 1fr) auto; }
+  .cfg .c, #mdCfg .c { grid-template-columns: minmax(0, 1fr) auto; }
   .cfg .c > .w, .cfg .c > .o { grid-column: 1 / -1; }
   .cfg .v { grid-row: 1; grid-column: 2; }
   .tp { grid-template-columns: minmax(0, 1fr) 4em; }
@@ -116,13 +117,13 @@ ul.notes li { margin: 5px 0; }
 <div class="wrap">
   <header>
     <div>
-      <h1>換一組參數，主題和結論會變嗎？</h1>
+      <h1>換參數、換模型，主題和結論會變嗎？</h1>
       <div class="meta" id="meta"></div>
     </div>
     <button class="btn" id="themeBtn" type="button">切換深淺色</button>
   </header>
 
-  <p class="sum">「談到中國吉利與品牌形象時，反諷比較多」這個結論，在五組配置中有四組成立，只有「加文章標題」不成立。但主題的邊界不穩定：參數不變、只換隨機種子，分組就會差很多，所以只採用多次執行都成立的結論。</p>
+  <p class="sum">「談到中國吉利與品牌形象時，反諷比較多」這個結論，在五組配置中有四組成立，換成 LDA、NMF、K-means 也都高於平均，其中 LDA 最弱。但主題的邊界不穩定：參數不變、只換隨機種子，分組就會差很多，所以只採用多次執行都成立的結論。</p>
   <div class="callout"><b>這裡的反諷還不是定論。</b>反諷候選是用關鍵字規則抓的，試標時約一半是真的反諷；規則裡有「神車」「耐撞」這類詞，也會影響哪些話題的比例偏高。之後要改用模型判斷的結果重算。</div>
 
   <section>
@@ -135,13 +136,21 @@ ul.notes li { margin: 5px 0; }
     <h2>哪些話題的反諷比較多</h2>
     <p class="lead">數字是反諷候選的比例是全部推文平均的幾倍，1 代表和平均一樣。同一欄從上到下顏色都差不多，代表這個結論不受參數影響。</p>
     <div class="card"><div class="scroll"><table class="hm" id="hm"></table></div><div class="lg" id="hmLg"></div></div>
-    <p class="lead" style="margin-top:10px">中國吉利與品牌形象的反諷偏高最穩定。ACC、怠速熄火也都高於平均，所以不能說反諷只集中在品牌話題；其中「加文章標題」那組把 ACC 和其他內容混在同一個主題，2.4 倍只供參考。「恭喜與稱讚」倍數雖高，但有一部分是稱讚的字眼被規則誤抓。</p>
+    <p class="lead" style="margin-top:10px">中國吉利與品牌形象的反諷偏高最穩定。<b id="accFix"></b>「恭喜與稱讚」倍數雖高，但有一部分是稱讚的字眼被規則誤抓。</p>
   </section>
 
   <section>
     <h2>主題分得好不好</h2>
     <p class="lead" id="mtLead"></p>
     <div class="card scroll"><table class="mt" id="mt"></table></div>
+  </section>
+
+  <section id="models">
+    <h2>換成其他模型呢</h2>
+    <p class="lead">同一批推文改用三種其他方法，主題數都設為 30，每種跑 3 個隨機種子。表中的範圍是 3 次的最低到最高。</p>
+    <div class="cfg" id="mdCfg"></div>
+    <div class="card scroll" style="margin-top:12px"><table class="mt" id="md"></table></div>
+    <div class="lg" id="mdLg"></div>
   </section>
 
   <section>
@@ -170,6 +179,12 @@ const INFO = {
   "D 嚴格歸類": ["相似度 0.70 以上才併入主題（原本 0.55）", "有多少推文其實是硬塞進主題的？", "25% 的推文變成未歸類，留下的主題較乾淨，結論不變。", "檢查穩定度"],
   "E 加文章標題": ["把文章標題和推文一起轉成向量", "多給上下文，分得會不會更準？", "變成依「哪一篇文章」分組，而不是依「講什麼」，最大的主題占 45%。", "不採用"],
 };
+// 其他模型：[怎麼分, 和 BERTopic 差在哪, 結果]
+const MODELS = {
+  "LDA": ["看哪些詞常一起出現，把推文拆成幾個主題", "傳統方法，不懂語意", "推文太短，詞太少，主題多半看不出在講什麼，換個種子就大不相同。"],
+  "NMF": ["和 LDA 一樣只看詞，但降低常見詞的影響", "傳統方法，不懂語意", "主題比 LDA 清楚，但沒有共同詞的推文容易分錯。"],
+  "K-means": ["沿用 BGE-M3 的向量，只換分群方法", "懂語意，但每則都一定要歸類", "大小平均、關鍵詞最連貫，但不同主題的關鍵詞重複較多。"],
+};
 const NAMES = { "基準・種子1": "只換種子（1）", "基準・種子2": "只換種子（2）", "基準・leaf": "只換選群方式" };
 const label = (n) => NAMES[n] || n;
 const ctrl = (n) => n in NAMES;
@@ -179,7 +194,7 @@ const bin = (v) => { let b = 1; BINS.forEach(([lo], i) => { if (v >= lo) b = i +
 let sel = "基準", all = false;
 
 function topics() {
-  const c = C.configs.find((x) => x.name === sel), max = c.topics[0].n, list = all ? c.topics : c.topics.slice(0, 12);
+  const c = C.configs.find((x) => x.name === sel) || (C.models || []).find((x) => x.name === sel), max = c.topics[0].n, list = all ? c.topics : c.topics.slice(0, 12);
   document.querySelectorAll("#seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === sel));
   $("tp").innerHTML = `<div class="tp hd"><span>關鍵詞</span><span>推文數</span><span class="r">反諷倍數</span></div>` + list.map((t) =>
     `<div class="tp"><span class="ws">${t.w.map(esc).join("、")}</span><div class="bar"><i style="width:${t.n / max * 120}px"></i>${fmt(t.n)}</div><span class="r${t.i < 5 ? " few" : ""}"${t.i < 5 ? ' title="反諷候選不到 5 則，倍數不穩定"' : ""}>${t.r.toFixed(1)} 倍</span></div>`).join("");
@@ -203,13 +218,26 @@ if (C) {
   $("mt").innerHTML = `<thead><tr><th></th><th scope="col">主題數</th><th scope="col">最大主題占比</th><th scope="col">未歸類</th><th scope="col">和基準的相似度</th><th scope="col">關鍵詞連貫度</th></tr></thead><tbody>` + C.configs.map((c) =>
     `<tr class="${ctrl(c.name) ? "sd" : ""}"><th scope="row">${esc(label(c.name))}</th><td>${c.n_topics}</td>${bar(c.largest, 0.5, pct(c.largest))}${bar(c.noise_after, 0.5, pct(c.noise_after))}${c === base ? "<td>（自己）</td>" : bar(c.ari_base, 1, c.ari_base.toFixed(2))}<td>${c.npmi.toFixed(2).replace("-", "−")}</td></tr>`).join("") + "</tbody>";
 
-  $("seg").innerHTML = C.configs.filter((c) => !ctrl(c.name)).map((c) => `<button type="button" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join("");
+  if (C.models) {
+    const A = C.acc_check, [cn, acc] = C.direct;
+    $("accFix").textContent = `ACC、怠速熄火的數字不能照字面解讀。`;
+    $("accFix").insertAdjacentHTML("afterend", `基準設定的這個主題有 ${A.irony} 則反諷候選，其中提到 ACC、熄火、怠速或煞車的有 ${A.mention} 則，${A.crash} 則是拿「耐撞」「坦克」開玩笑，只是被分到同一個主題。直接搜尋也一樣：提到中國、吉利或沃爾沃的 ${fmt(cn.size)} 則推文，反諷候選是平均的 ${cn.ratio.toFixed(1)} 倍；提到 ACC 等詞的 ${fmt(acc.size)} 則中有 ${acc.irony} 則。`);
+    $("mdCfg").innerHTML = Object.entries(MODELS).map(([n, [how, diff, out]]) => `<div class="card c"><div><b class="nm">${n}</b></div><div class="w">${how}<small>${diff}</small></div><div class="o">${out}</div></div>`).join("");
+    const rng = (a, f) => { const lo = f(Math.min(...a)), hi = f(Math.max(...a)); return lo === hi ? lo : `${lo}～${hi}`; };
+    const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2).replace("-", "−");
+    const cell = (m, t) => { const v = m.runs.map((r) => r.themes[t]).filter(Boolean).map((x) => x.ratio); return `<td class="d${bin(v.reduce((a, b) => a + b, 0) / v.length)}">${rng(v, f1)}</td>`; };
+    $("md").innerHTML = `<thead><tr><th></th><th scope="col">中國吉利與品牌形象<br>反諷倍數</th><th scope="col">ACC、怠速熄火<br>反諷倍數</th><th scope="col">關鍵詞連貫度</th><th scope="col">關鍵詞不重複率</th><th scope="col">換種子後的相似度</th><th scope="col">未歸類</th></tr></thead><tbody>`
+      + C.models.map((m) => `<tr><th scope="row">${esc(m.name)}${m === C.models[0] ? "（目前使用）" : ""}</th>${cell(m, C.themes[0])}${cell(m, "ACC、怠速熄火")}<td>${rng(m.runs.map((r) => r.npmi), f2)}</td><td>${rng(m.runs.map((r) => r.diversity), pct)}</td><td>${rng(m.seed_ari, f2)}</td><td>${rng(m.runs.map((r) => r.noise), pct)}</td></tr>`).join("") + "</tbody>";
+    $("mdLg").innerHTML = "<span>顏色依 3 次的平均倍數，和上面的表相同。NMF 的計算起點幾乎固定，所以換種子變化小，不代表它分得比較對。</span>";
+  }
+  $("seg").innerHTML = C.configs.filter((c) => !ctrl(c.name)).concat((C.models || []).slice(1)).map((c) => `<button type="button" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join("");
   $("seg").onclick = (e) => { const b = e.target.closest("button"); if (b) { sel = b.dataset.v; all = false; topics(); } };
   $("moreBtn").onclick = () => { all = !all; topics(); };
   topics();
 
   $("notes").innerHTML = [
-    "<b>主要分析維持基準設定</b>，用「嚴格歸類」檢查結論穩不穩，用「分細」補找小議題。",
+    "<b>主題模型繼續用 BERTopic</b>。LDA 可以寫進論文當傳統方法的基準；K-means 的關鍵詞更連貫，值得再比較。這裡還沒有人工檢查主題分得對不對，所以不能說哪個模型比較正確。",
+    "<b>主要參數維持基準設定</b>，用「嚴格歸類」檢查結論穩不穩，用「分細」補找小議題。",
     `<b>約一半的推文原本分不進任何主題。</b>基準設定下有 ${pct(base.noise_before)} 的推文一開始沒有歸類，是後來依相似度併進最接近的主題，論文要寫清楚這一步。`,
     "<b>有兩種設定試過但不能用。</b>沿用原本的選群方式（eom）時，「一個主題最少 200 則」和「參考 50 個鄰居」都會讓約 99% 的推文擠成同一個主題。所以「看大局」同時換了選群方式，並多跑一組「只換選群方式」當對照。",
     "<b>關鍵詞連貫度（NPMI）</b>看同一主題的關鍵詞會不會出現在同一則推文，數字越高越好。推文很短，所以各組都是負的，只適合互相比較。",

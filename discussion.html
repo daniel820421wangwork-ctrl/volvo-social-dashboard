@@ -473,7 +473,7 @@ $("kpis").innerHTML = [
   const topIrony = [...big].sort((a, b) => b.irony_rate - a.irony_rate).slice(0, 4);
   const topNeutral = [...big].sort((a, b) => b.neutral_rate - a.neutral_rate).slice(0, 3);
   $("topicFindings").innerHTML = `<b>初步發現</b><ol>
-    <li><b>品牌與產地話題的反諷偏多</b>：反諷候選密度最高的主題是 ${topIrony.map((t) => `「${esc(t.name)}」${t.irony_rate}‰`).join("、")}（平均 ${T.base_rate.irony}‰）。其中「恭喜交車」偏高，部分是稱讚字被規則誤抓，也有真的反諷。換參數重跑後，中國吉利與品牌話題偏高的結論大多成立，但 ACC、怠速熄火也高於平均，所以不能說反諷只集中在品牌話題，詳見<a href="compare.html">主題模型比較</a>。</li>
+    <li><b>品牌與產地話題的反諷偏多</b>：反諷候選密度最高的主題是 ${topIrony.map((t) => `「${esc(t.name)}」${t.irony_rate}‰`).join("、")}（平均 ${T.base_rate.irony}‰）。其中「恭喜交車」偏高，部分是稱讚字被規則誤抓，也有真的反諷。換參數重跑後，中國吉利與品牌話題偏高的結論大多成立，但另一類常見的反諷是拿「耐撞」開玩笑，這屬於安全性能，所以不能說反諷只集中在品牌話題，詳見<a href="compare.html">主題模型比較</a>。</li>
     <li><b>中庸用詞偏向產品使用與選車</b>：密度較高的是 ${topNeutral.map((t) => `「${esc(t.name)}」${t.neutral_rate}‰`).join("、")}（平均 ${T.base_rate.neutral}‰），網友談實際使用、給選車建議時較常給保留評價。</li>
     <li><b>五大方面涵蓋不足</b>：約 ${pct(other, T.n_kept)} 的推文落在五大方面以外的主題，例如中國吉利背景、品牌價值、業務糾紛、二手價。</li>
     <li><b>BERTopic 和 LLM 是互補的</b>：兩者對方面的一致率只有 ${pct(T.compare.match, T.compare.n)}。BERTopic 分的是「這串在聊什麼」，LLM 判斷的是「這一句在評什麼」，短的反諷句常和所在討論串的主題不同。適合的分工是：BERTopic 用來發現主題和看趨勢，LLM 用來逐句判斷情感與反諷。</li>
