@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主題模型比較</title>
+<!--
+  主題模型參數比較：基準、只換隨機種子、五組配置
+  資料來自 compare_data.js（由 03_程式碼/dashboard/build_compare.py 產生，只有統計數字與主題關鍵詞）
+  各組配置的說明寫在下方 INFO
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #6f6e69;
+  --accent: #2a78d6; --accent-soft: #e3eefb; --range: #a9cbf1;
+  --d1: #9dc8f7; --d2: #d3e6fb; --d3: #ecebe7; --d4: #fbd9cf; --d5: #f5a795;
+  --warn-bg: #fbefd6; --warn: #8a5a00;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #98978f;
+    --accent: #3987e5; --accent-soft: #1d2f45; --range: #27507f;
+      --d1: #1f4f8a; --d2: #1c3450; --d3: #2c2c2a; --d4: #5a2c22; --d5: #9a3d2b;
+    --warn-bg: #3a2c10; --warn: #f2c066;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #98978f;
+  --accent: #3987e5; --accent-soft: #1d2f45; --range: #27507f;
+  --d1: #1f4f8a; --d2: #1c3450; --d3: #2c2c2a; --d4: #5a2c22; --d5: #9a3d2b;
+  --warn-bg: #3a2c10; --warn: #f2c066;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.7 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 80px; }
+a { color: var(--accent); }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 26px; line-height: 1.35; margin: 0 0 6px; }
+h2 { font-size: 19px; line-height: 1.45; margin: 0 0 4px; }
+section { margin-top: 36px; }
+.meta { color: var(--text-2); font-size: 13px; }
+.lead { color: var(--text-2); font-size: 14px; margin: 0 0 12px; max-width: 46em; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+.btn:hover { color: var(--text); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+.sum { font-size: 17px; line-height: 1.75; margin: 18px 0 0; max-width: 42em; }
+.callout { background: var(--warn-bg); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin: 18px 0 0; }
+.callout b { color: var(--warn); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13px; color: var(--text-2); margin: 20px 0 0; }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 3px; }
+.seg button { font: inherit; font-size: 13px; min-height: 32px; border: 0; background: none; color: var(--text-2); padding: 4px 12px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+button:focus-visible, td.c:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.two h3, .card > h3 { font-size: 15px; margin: 0; }
+.sub { font-size: 13px; color: var(--text-3); margin-bottom: 8px; }
+.cfg { display: grid; gap: 10px; }
+.cfg .c { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) minmax(0, 1fr) 5.5em; gap: 4px 18px; align-items: start; }
+.cfg b.nm { font-size: 15px; }
+.cfg small { display: block; color: var(--text-3); font-size: 12px; }
+.cfg .v { font-size: 13px; font-weight: 600; text-align: right; }
+.cfg .v.no { color: var(--text-3); font-weight: 400; }
+.scroll { overflow-x: auto; }
+table { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th { font-weight: 400; color: var(--text-2); text-align: left; padding: 4px 8px; }
+thead th { vertical-align: bottom; font-size: 13px; }
+tbody th { color: var(--text); white-space: nowrap; }
+tbody tr.sd th { color: var(--text-3); }
+.hm { min-width: 600px; }
+.hm td { height: 36px; text-align: center; border-radius: 4px; color: var(--text); }
+.hm td.na { color: var(--text-3); }
+.hm thead th + th { text-align: center; }
+.mt { min-width: 640px; border-spacing: 0; }
+.mt th, .mt td { padding: 7px 10px; border-top: 1px solid var(--grid); }
+.mt thead th { border-top: 0; }
+.mt .m { display: flex; align-items: center; gap: 8px; }
+.mt .m b { font-weight: 400; min-width: 3em; text-align: right; }
+.mt .m i { height: 10px; min-width: 2px; background: var(--accent); border-radius: 0 3px 3px 0; }
+.d1 { background: var(--d1); } .d2 { background: var(--d2); } .d3 { background: var(--d3); } .d4 { background: var(--d4); } .d5 { background: var(--d5); font-weight: 600; }
+.lg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-2); margin: 10px 0 0; }
+.lg span { display: inline-flex; align-items: center; gap: 5px; }
+.lg i { width: 14px; height: 12px; border-radius: 3px; }
+.tp { display: grid; grid-template-columns: minmax(0, 1fr) 190px 5em; gap: 2px 14px; align-items: center; padding: 7px 0; border-top: 1px solid var(--grid); font-size: 14px; }
+.tp:first-child { border-top: 0; }
+.tp.hd { color: var(--text-3); font-size: 12px; }
+.tp .bar { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.tp .bar i { height: 10px; min-width: 2px; background: var(--accent); border-radius: 0 3px 3px 0; }
+.tp .r { text-align: right; font-variant-numeric: tabular-nums; }
+.tp .r.few { color: var(--text-3); }
+.more { text-align: center; margin-top: 8px; }
+.card + .card { margin-top: 0; }
+ul.notes { margin: 0; padding-left: 20px; max-width: 46em; }
+ul.notes li { margin: 5px 0; }
+@media (max-width: 760px) {
+  h1 { font-size: 22px; } .sum { font-size: 16px; }
+  .cfg .c { grid-template-columns: minmax(0, 1fr) auto; }
+  .cfg .c > .w, .cfg .c > .o { grid-column: 1 / -1; }
+  .cfg .v { grid-row: 1; grid-column: 2; }
+  .tp { grid-template-columns: minmax(0, 1fr) 4em; }
+  .tp .ws { grid-column: 1 / -1; }
+  .tp.hd { display: none; }
+}
+</style>
+<script src="compare_data.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>換一組參數，主題和結論會變嗎？</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深淺色</button>
+  </header>
+
+  <p class="sum">「談到中國吉利與品牌形象時，反諷比較多」這個結論，在五組配置中有四組成立，只有「加文章標題」不成立。但主題的邊界不穩定：參數不變、只換隨機種子，分組就會差很多，所以只採用多次執行都成立的結論。</p>
+  <div class="callout"><b>這裡的反諷還不是定論。</b>反諷候選是用關鍵字規則抓的，試標時約一半是真的反諷；規則裡有「神車」「耐撞」這類詞，也會影響哪些話題的比例偏高。之後要改用模型判斷的結果重算。</div>
+
+  <section>
+    <h2>五組配置各在試什麼</h2>
+    <p class="lead">每組只改一個想法，其餘和基準相同。基準是目前主題地圖和會議 1 頁面使用的參數：一個主題至少 80 則、參考 15 個鄰居、合併到約 30 個主題、相似度 0.55 以上才併入。</p>
+    <div class="cfg" id="cfg"></div>
+  </section>
+
+  <section>
+    <h2>哪些話題的反諷比較多</h2>
+    <p class="lead">數字是反諷候選的比例是全部推文平均的幾倍，1 代表和平均一樣。同一欄從上到下顏色都差不多，代表這個結論不受參數影響。</p>
+    <div class="card"><div class="scroll"><table class="hm" id="hm"></table></div><div class="lg" id="hmLg"></div></div>
+    <p class="lead" style="margin-top:10px">中國吉利與品牌形象的反諷偏高最穩定。ACC、怠速熄火也都高於平均，所以不能說反諷只集中在品牌話題；其中「加文章標題」那組把 ACC 和其他內容混在同一個主題，2.4 倍只供參考。「恭喜與稱讚」倍數雖高，但有一部分是稱讚的字眼被規則誤抓。</p>
+  </section>
+
+  <section>
+    <h2>主題分得好不好</h2>
+    <p class="lead" id="mtLead"></p>
+    <div class="card scroll"><table class="mt" id="mt"></table></div>
+  </section>
+
+  <section>
+    <h2>看每一組分出的主題</h2>
+    <div class="controls" style="margin:0 0 10px"><span class="seg" id="seg"></span></div>
+    <div class="card"><div id="tp"></div><div class="more"><button class="btn" id="moreBtn" type="button"></button></div></div>
+  </section>
+
+  <section>
+    <h2>建議的做法與限制</h2>
+    <ul class="notes" id="notes"></ul>
+  </section>
+</div>
+
+<script>
+const C = window.COMPARE_DATA;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (n) => Number(n).toLocaleString("en-US");
+const pct = (v) => (v < 0.01 ? (v * 100).toFixed(1) : Math.round(v * 100)) + "%";
+// [設定, 想知道什麼, 結果, 建議]
+const INFO = {
+  "A 分細": ["一個主題最少 30 則（原本 80），合併到約 60 個", "會不會找到原本看不到的小議題？", "多找到「限速 180」這類小議題，但主題較零碎，關鍵詞較不連貫。", "補找小議題"],
+  "B 分粗": ["合併到約 15 個主題（原本 30）", "只看大方向時剩下什麼？", "最大的主題占 41%，選車、特斯拉、中國車全混在一起，太粗。", "不採用"],
+  "C 看大局": ["參考 50 個鄰居（原本 15），選群方式改用 leaf", "重視整體結構時，主題會不會更清楚？", "主題大小較平均，關鍵詞略為連貫，但差距很小。", "可替代"],
+  "D 嚴格歸類": ["相似度 0.70 以上才併入主題（原本 0.55）", "有多少推文其實是硬塞進主題的？", "25% 的推文變成未歸類，留下的主題較乾淨，結論不變。", "檢查穩定度"],
+  "E 加文章標題": ["把文章標題和推文一起轉成向量", "多給上下文，分得會不會更準？", "變成依「哪一篇文章」分組，而不是依「講什麼」，最大的主題占 45%。", "不採用"],
+};
+const NAMES = { "基準・種子1": "只換種子（1）", "基準・種子2": "只換種子（2）", "基準・leaf": "只換選群方式" };
+const label = (n) => NAMES[n] || n;
+const ctrl = (n) => n in NAMES;
+
+const BINS = [[0, "0.6 倍以下"], [0.6, "0.6～0.9 倍"], [0.9, "接近平均"], [1.1, "1.1～1.5 倍"], [1.5, "1.5 倍以上"]];
+const bin = (v) => { let b = 1; BINS.forEach(([lo], i) => { if (v >= lo) b = i + 1; }); return b; };
+let sel = "基準", all = false;
+
+function topics() {
+  const c = C.configs.find((x) => x.name === sel), max = c.topics[0].n, list = all ? c.topics : c.topics.slice(0, 12);
+  document.querySelectorAll("#seg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === sel));
+  $("tp").innerHTML = `<div class="tp hd"><span>關鍵詞</span><span>推文數</span><span class="r">反諷倍數</span></div>` + list.map((t) =>
+    `<div class="tp"><span class="ws">${t.w.map(esc).join("、")}</span><div class="bar"><i style="width:${t.n / max * 120}px"></i>${fmt(t.n)}</div><span class="r${t.i < 5 ? " few" : ""}"${t.i < 5 ? ' title="反諷候選不到 5 則，倍數不穩定"' : ""}>${t.r.toFixed(1)} 倍</span></div>`).join("");
+  $("moreBtn").hidden = c.topics.length <= 12;
+  $("moreBtn").textContent = all ? "只看前 12 大主題" : `顯示全部 ${c.topics.length} 個主題`;
+}
+
+if (C) {
+  const base = C.configs[0], seeds = C.configs.filter((c) => c.name.includes("種子"));
+  $("meta").textContent = `同樣 ${fmt(C.n_docs)} 則 PTT 推文，比較基準和五組參數，另有 ${C.configs.length - 6} 組對照`;
+  $("cfg").innerHTML = Object.entries(INFO).map(([n, [set, why, out, use]]) =>
+    `<div class="card c"><div><b class="nm">${n}</b></div><div class="w">${set}<small>${why}</small></div><div class="o">${out}</div><div class="v${use === "不採用" ? " no" : ""}">${use}</div></div>`).join("");
+
+  $("hm").innerHTML = `<thead><tr><th></th>${C.themes.map((t) => `<th scope="col">${esc(t)}</th>`).join("")}</tr></thead><tbody>` + C.configs.map((c) =>
+    `<tr class="${ctrl(c.name) ? "sd" : ""}"><th scope="row">${esc(label(c.name))}</th>${C.themes.map((t) => { const v = c.themes[t]; return v ? `<td class="d${bin(v.ratio)}" title="${fmt(v.size)} 則推文，反諷候選 ${v.irony} 則">${v.ratio.toFixed(1)}</td>` : `<td class="na">沒有這類主題</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  $("hmLg").innerHTML = BINS.map(([, t], i) => `<span><i class="d${i + 1}"></i>${t}</span>`).join("");
+
+  const lo = Math.min(...seeds.map((c) => c.ari_base)), hi = Math.max(...seeds.map((c) => c.ari_base));
+  $("mtLead").textContent = `「和基準的相似度」1 代表分組完全相同，0 代表和隨機分差不多。只換隨機種子也只有 ${lo.toFixed(2)}～${hi.toFixed(2)}，所以其他組和這個範圍差不多時，不能說是參數造成的差異。`;
+  const bar = (v, max, text) => `<td><div class="m"><b>${text}</b><i style="width:${v / max * 70}px"></i></div></td>`;
+  $("mt").innerHTML = `<thead><tr><th></th><th scope="col">主題數</th><th scope="col">最大主題占比</th><th scope="col">未歸類</th><th scope="col">和基準的相似度</th><th scope="col">關鍵詞連貫度</th></tr></thead><tbody>` + C.configs.map((c) =>
+    `<tr class="${ctrl(c.name) ? "sd" : ""}"><th scope="row">${esc(label(c.name))}</th><td>${c.n_topics}</td>${bar(c.largest, 0.5, pct(c.largest))}${bar(c.noise_after, 0.5, pct(c.noise_after))}${c === base ? "<td>（自己）</td>" : bar(c.ari_base, 1, c.ari_base.toFixed(2))}<td>${c.npmi.toFixed(2).replace("-", "−")}</td></tr>`).join("") + "</tbody>";
+
+  $("seg").innerHTML = C.configs.filter((c) => !ctrl(c.name)).map((c) => `<button type="button" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join("");
+  $("seg").onclick = (e) => { const b = e.target.closest("button"); if (b) { sel = b.dataset.v; all = false; topics(); } };
+  $("moreBtn").onclick = () => { all = !all; topics(); };
+  topics();
+
+  $("notes").innerHTML = [
+    "<b>主要分析維持基準設定</b>，用「嚴格歸類」檢查結論穩不穩，用「分細」補找小議題。",
+    `<b>約一半的推文原本分不進任何主題。</b>基準設定下有 ${pct(base.noise_before)} 的推文一開始沒有歸類，是後來依相似度併進最接近的主題，論文要寫清楚這一步。`,
+    "<b>有兩種設定試過但不能用。</b>沿用原本的選群方式（eom）時，「一個主題最少 200 則」和「參考 50 個鄰居」都會讓約 99% 的推文擠成同一個主題。所以「看大局」同時換了選群方式，並多跑一組「只換選群方式」當對照。",
+    "<b>關鍵詞連貫度（NPMI）</b>看同一主題的關鍵詞會不會出現在同一則推文，數字越高越好。推文很短，所以各組都是負的，只適合互相比較。",
+    "話題是用每個主題的前 5 個關鍵詞歸類的，例如出現「中國」「吉利」「沃爾沃」就算中國吉利與品牌形象，所以會包含少量其他內容。",
+    "五組配置各只跑一個隨機種子，差距小的項目還不能下定論。反諷倍數旁是灰字的主題，反諷候選不到 5 則，倍數不穩定。",
+    "這一頁的基準是在 Mac 上重跑的，和主題地圖使用的第一版結果不完全相同。",
+  ].map((x) => `<li>${x}</li>`).join("");
+} else {
+  document.querySelector(".sum").textContent = "找不到 compare_data.js，請先執行 dashboard/build_compare.py。";
+}
+$("themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="progress_data.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
