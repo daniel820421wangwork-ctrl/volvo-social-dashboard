@@ -3,7 +3,8 @@
   並標出這一頁屬於研究的哪一步、狀態、上一步／下一步
   - 頁面清單在下方 PAGES；步驟與狀態來自 progress_data.js（03_程式碼/dashboard/build_progress.py 的 STEPS）
   - 每頁只要在 </body> 前載入 progress_data.js 與 nav.js 即可，不需要其他設定
-  - 內容寬度改變時（載入完成、收合或展開側欄）會送出 "layoutchange" 事件，圖表頁面用它重畫
+  - 字體大小：側欄下方（窄螢幕在上方列）的 A−／A＋，放大各頁的 .wrap（CSS zoom，圖表會重畫），會記住選擇；目前倍率在 CSS 變數 --fs
+  - 內容寬度改變時（載入完成、收合或展開側欄、調整字體）會送出 "layoutchange" 事件，圖表頁面用它重畫
 */
 (function () {
   const PAGES = [
@@ -42,8 +43,24 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   const css = `
-  :root { --side-w: 224px; }
+  :root { --fs: 1; --ns: calc(1 + (var(--fs) - 1) / 2); --side-w: calc(224px * var(--ns)); }
   :root.side-min { --side-w: 60px; }
+  .wrap { zoom: var(--fs); }
+  .stepbar .in { zoom: var(--ns); }
+  .snav-links, .snav-head, .fsz { zoom: var(--ns); }
+  :root.side-min .snav-links, :root.side-min .snav-head, :root.side-min .fsz { zoom: 1; }
+  .tip, #tooltip { font-size: calc(13px * var(--fs)) !important; }
+  .tip *, #tooltip * { font-size: inherit !important; }
+  .fsz { display: flex; align-items: center; gap: 2px; }
+  .fsz button { flex: none; min-width: 40px; height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--text-2, #52514e); font: inherit; cursor: pointer; white-space: nowrap; }
+  .fsz button:hover:not(:disabled) { background: var(--surface-2, #f0efec); color: var(--text, #0b0b0b); }
+  .fsz button:disabled { opacity: .4; cursor: default; }
+  .fsz .now { font-size: 13px; font-variant-numeric: tabular-nums; min-width: 52px; }
+  .fsz .up { font-size: 17px; }
+  .snav .fsz { padding: 8px 10px; border-top: 1px solid var(--border, #e2e1dc); }
+  .snav .fsz .lb { flex: 1; padding-left: 10px; color: var(--text-3, #7a7974); font-size: 12px; white-space: nowrap; }
+  .sntop .fsz { margin-left: auto; zoom: 1; }
+  .sntop .fsz .lb, .sntop .fsz .now { display: none; }
   body { padding-left: var(--side-w); }
   .snav, .sntop { font: 14px/1.5 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
   .snav { position: fixed; left: 0; top: 0; bottom: 0; z-index: 40; width: var(--side-w); display: flex; flex-direction: column; background: var(--surface, #fcfcfb); border-right: 1px solid var(--border, #e2e1dc); }
@@ -66,7 +83,7 @@
   .stepbar .crumb a { color: var(--text-2, #52514e); }
   .stepbar .crumb b { color: var(--text, #0b0b0b); font-weight: 600; }
   .stepbar .sp { flex: 1; }
-  .stepbar .pv a { color: var(--accent, #2a78d6); text-decoration: none; white-space: nowrap; }
+  .stepbar .pv a { display: inline-block; color: var(--accent, #2a78d6); text-decoration: none; white-space: nowrap; }
   .stepbar .pv a + a { margin-left: 14px; }
   .snpill { font-size: 12px; padding: 0 9px; border-radius: 999px; white-space: nowrap; }
   .snpill.done { background: var(--ok-bg, #e3f3e3); color: var(--ok, #0f7a0f); }
@@ -80,6 +97,8 @@
     :root.side-min .snav .fold svg { transform: scaleX(-1); }
     :root.side-min .snav .grp { height: 1px; padding: 0; margin: 8px 6px; background: var(--border, #e2e1dc); font-size: 0; }
     :root.side-min .snav .grp:first-child { display: none; }
+    :root.side-min .snav .fsz { flex-direction: column-reverse; }
+    :root.side-min .snav .fsz .lb, :root.side-min .snav .fsz .now { display: none; }
   }
   @media (max-width: 1099px) {
     body { padding-left: 0; }
@@ -91,7 +110,7 @@
     .side-open .snav-back { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.4); }
   }
   @media (prefers-reduced-motion: reduce) { .snav, .side-open .snav { transition: none; } }
-  @media print { .snav, .sntop, .stepbar { display: none; } body { padding-left: 0; } }`;
+  @media print { :root { --fs: 1 !important; } .snav, .sntop, .stepbar { display: none; } body { padding-left: 0; } }`;
   const style = document.createElement("style");
   style.textContent = css;
   document.head.appendChild(style);
@@ -103,17 +122,18 @@
     const on = p.href === file;
     links += `<a class="lk${on ? " on" : ""}" href="${p.href}" aria-label="${esc(p.label)}"${on ? ' aria-current="page"' : ""}>${svg(p.icon)}<span>${esc(p.label)}</span></a>`;
   });
+  const sizer = `<div class="fsz" role="group" aria-label="字體大小"><span class="lb">字體大小</span><button class="down" type="button" aria-label="縮小字體" title="縮小字體">A−</button><button class="now" type="button" title="恢復原本大小"></button><button class="up" type="button" aria-label="放大字體" title="放大字體">A＋</button></div>`;
   const side = document.createElement("nav");
   side.className = "snav";
   side.id = "sidenav";
   side.setAttribute("aria-label", "全站導覽");
-  side.innerHTML = `<div class="snav-head"><a class="brand" href="index.html">Volvo 論文</a><button class="ibtn fold" type="button" aria-controls="sidenav">${svg("fold")}</button></div><div class="snav-links">${links}</div>`;
+  side.innerHTML = `<div class="snav-head"><a class="brand" href="index.html">Volvo 論文</a><button class="ibtn fold" type="button" aria-controls="sidenav">${svg("fold")}</button></div><div class="snav-links">${links}</div>${sizer}`;
 
   // 窄螢幕的上方列與遮罩
   const here = PAGES.find((p) => p.href === file);
   const top = document.createElement("div");
   top.className = "sntop";
-  top.innerHTML = `<button class="ibtn" type="button" aria-label="開啟選單" aria-controls="sidenav" aria-expanded="false">${svg("menu")}</button><a class="brand" href="index.html">Volvo 論文</a><span class="here">${here ? "／ " + esc(here.label) : ""}</span>`;
+  top.innerHTML = `<button class="ibtn" type="button" aria-label="開啟選單" aria-controls="sidenav" aria-expanded="false">${svg("menu")}</button><a class="brand" href="index.html">Volvo 論文</a><span class="here">${here ? "／ " + esc(here.label) : ""}</span>${sizer}`;
   const back = document.createElement("div");
   back.className = "snav-back";
 
@@ -147,6 +167,34 @@
   try { if (localStorage.getItem(KEY) === "1") root.classList.add("side-min"); } catch (e) {}
   sync();
 
+  // 字體大小：縮放後讓原本看到的段落留在原位
+  // 手機畫面窄，最大到 130%，再大版面會超出畫面
+  const SIZES = innerWidth <= 600 ? [1, 1.15, 1.3] : [1, 1.15, 1.3, 1.5], FKEY = "font-scale";
+  let size = 0;
+  const setSize = (i) => {
+    size = Math.max(0, Math.min(SIZES.length - 1, i));
+    const el = scrollY > 0 && (document.elementsFromPoint(innerWidth / 2, innerHeight / 3) || []).find((e) => e.closest(".wrap") && !e.matches(".wrap"));
+    const y = el ? el.getBoundingClientRect().top : 0;
+    root.style.setProperty("--fs", SIZES[size]);
+    changed();
+    if (el && el.isConnected) scrollBy({ top: el.getBoundingClientRect().top - y, behavior: "instant" });
+    document.querySelectorAll(".fsz").forEach((g) => {
+      const pct = Math.round(SIZES[size] * 100) + "%", now = g.querySelector(".now");
+      now.textContent = pct;
+      now.setAttribute("aria-label", `目前 ${pct}，按一下恢復原本大小`);
+      g.querySelector(".down").disabled = size === 0;
+      g.querySelector(".up").disabled = size === SIZES.length - 1;
+    });
+  };
+  const pickSize = (e) => {
+    const b = e.target.closest(".fsz button");
+    if (!b) return;
+    setSize(b.matches(".now") ? 0 : size + (b.matches(".up") ? 1 : -1));
+    try { localStorage.setItem(FKEY, SIZES[size]); } catch (err) {}
+  };
+  side.addEventListener("click", pickSize);
+  top.addEventListener("click", pickSize);
+
   // 這一頁屬於哪個步驟：找 pages 裡網址（不含 #）等於本頁的步驟，沒有錨點的優先
   let bar = null;
   if (D && D.steps && file !== "index.html") {
@@ -165,5 +213,7 @@
     }
   }
   document.body.prepend(...[side, back, top, bar].filter(Boolean));
-  changed();
+  let saved = 0;
+  try { saved = SIZES.filter((v) => v <= +localStorage.getItem(FKEY)).length - 1; } catch (e) {}
+  setSize(saved);
 })();

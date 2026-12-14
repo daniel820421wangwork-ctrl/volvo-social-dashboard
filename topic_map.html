@@ -236,8 +236,15 @@ function pick(sx, sy) {
 }
 
 // ---- 繪圖 ----
+// 字體大小倍率（nav.js 設定，以 CSS zoom 放大整頁）
+const fontScale = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fs")) || 1;
+// 畫布在畫面上的實際位置與大小；部分瀏覽器回傳的是放大前的數值，要自己乘回來，滑鼠位置才對得上
+function canvasRect() {
+  const r = canvas.getBoundingClientRect(), z = Math.abs(r.width - canvas.offsetWidth) < 1 ? fontScale() : 1;
+  return { left: r.left * z, top: r.top * z, width: r.width * z, height: r.height * z };
+}
 function resize() {
-  const dpr = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1, rect = canvasRect();
   W = rect.width; H = rect.height;
   canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -293,13 +300,13 @@ function computeCenters() {
 function drawLabels() {
   const n = state.topic !== null ? 0 : state.k >= 2.5 ? centers.length : state.k >= 1.5 ? 16 : 9;
   const list = state.topic !== null ? centers.filter((c) => c.t.id === state.topic) : centers.slice(0, n);
-  ctx.font = "600 12px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.font = `600 ${12 * fontScale()}px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const boxes = [];
   for (const c of list) {
     let [x, y] = toScreen(c.x, c.y);
     if (x < 0 || y < 0 || x > W || y > H) continue;
-    const w = ctx.measureText(c.t.name).width + 12, h = 20;
+    const w = ctx.measureText(c.t.name).width + 12, h = 20 * fontScale();
     x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, x));  // 靠邊的名稱往內推，不被切掉
     if (boxes.some((b) => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < h)) continue;
     boxes.push({ x, y, w });
@@ -361,11 +368,11 @@ function zoomAt(f, sx, sy) {
   const nk = Math.max(0.3, Math.min(40, state.k * f)); f = nk / state.k;
   state.tx = sx - (sx - state.tx) * f; state.ty = sy - (sy - state.ty) * f; state.k = nk; draw();
 }
-canvas.addEventListener("wheel", (e) => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); const r = canvasRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
 let drag = null;
 canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, tx: state.tx, ty: state.ty, moved: false }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener("pointermove", (e) => {
-  const r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const r = canvasRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 3) { drag.moved = true; canvas.classList.add("drag"); }
@@ -377,7 +384,7 @@ canvas.addEventListener("pointermove", (e) => {
 });
 canvas.addEventListener("pointerup", (e) => {
   canvas.classList.remove("drag");
-  if (drag && !drag.moved) { const r = canvas.getBoundingClientRect(); select(pick(e.clientX - r.left, e.clientY - r.top), false); }
+  if (drag && !drag.moved) { const r = canvasRect(); select(pick(e.clientX - r.left, e.clientY - r.top), false); }
   drag = null;
 });
 canvas.addEventListener("pointerleave", () => { state.hover = null; hideTip(); draw(); });
