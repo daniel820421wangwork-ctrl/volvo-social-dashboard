@@ -102,11 +102,11 @@ h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .01em; }
 .filters .grow { flex: 1 1 200px; }
 .filters .grow input { width: 100%; }
 
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
 .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
 .kpi .label { color: var(--text-2); font-size: 12px; }
 .kpi .value { font-size: 26px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.kpi .value.small { font-size: 20px; line-height: 39px; }
+.kpi .value.small { font-size: 20px; line-height: 1.4; min-height: 39px; white-space: normal; }
 .kpi .sub { color: var(--text-3); font-size: 12px; }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
@@ -171,7 +171,6 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 @media (max-width: 900px) {
   .grid { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi .value.small { white-space: normal; line-height: 1.4; }
 }
 @media (max-width: 520px) {
   .filters input[type=search] { width: 100%; }

@@ -3,7 +3,7 @@
   並標出這一頁屬於研究的哪一步、狀態、上一步／下一步
   - 頁面清單在下方 PAGES；步驟與狀態來自 progress_data.js（03_程式碼/dashboard/build_progress.py 的 STEPS）
   - 每頁只要在 </body> 前載入 progress_data.js 與 nav.js 即可，不需要其他設定
-  - 字體大小：側欄下方（窄螢幕在上方列）的 A−／A＋，放大各頁的 .wrap（CSS zoom，圖表會重畫），會記住選擇；目前倍率在 CSS 變數 --fs
+  - 字體大小：電腦版在每頁右上角與側欄下方、窄螢幕在上方列的 A−／A＋，放大各頁的 .wrap（CSS zoom，圖表會重畫），會記住選擇；目前倍率在 CSS 變數 --fs
   - 內容寬度改變時（載入完成、收合或展開側欄、調整字體）會送出 "layoutchange" 事件，圖表頁面用它重畫
 */
 (function () {
@@ -59,6 +59,12 @@
   .fsz .up { font-size: 17px; }
   .snav .fsz { padding: 8px 10px; border-top: 1px solid var(--border, #e2e1dc); }
   .snav .fsz .lb { flex: 1; padding-left: 10px; color: var(--text-3, #7a7974); font-size: 12px; white-space: nowrap; }
+  .stepbar { display: flex; align-items: center; }
+  .stepbar .in { flex: 1; min-width: 0; }
+  .stepbar .fsz { zoom: 1; flex: none; margin: 6px 16px 6px 0; border: 1px solid var(--border, #e2e1dc); border-radius: 10px; background: var(--surface, #fcfcfb); font-size: 15px; }
+  .stepbar .fsz .lb { padding: 0 4px 0 12px; font-size: 13px; }
+  .stepbar .fsz button { height: 36px; color: var(--text, #0b0b0b); }
+  .fsz button:focus-visible { outline: 2px solid var(--accent, #2a78d6); outline-offset: -2px; }
   .sntop .fsz { margin-left: auto; zoom: 1; }
   .sntop .fsz .lb, .sntop .fsz .now { display: none; }
   body { padding-left: var(--side-w); }
@@ -102,6 +108,7 @@
   }
   @media (max-width: 1099px) {
     body { padding-left: 0; }
+    .stepbar .fsz, .stepbar.home { display: none; }
     .sntop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 8px; background: var(--surface, #fcfcfb); border-bottom: 1px solid var(--border, #e2e1dc); }
     .sntop .here { color: var(--text-2, #52514e); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .snav { width: min(280px, 84vw); visibility: hidden; transform: translateX(-100%); transition: transform .18s ease, visibility .18s; }
@@ -167,6 +174,11 @@
   try { if (localStorage.getItem(KEY) === "1") root.classList.add("side-min"); } catch (e) {}
   sync();
 
+  // 每頁最上方的列：左邊是所屬步驟（下面填入），右邊是字體大小
+  const bar = document.createElement("div");
+  bar.className = "stepbar" + (file === "index.html" ? " home" : "");
+  bar.innerHTML = `<div class="in"><div class="crumb"><b>${here ? esc(here.label) : ""}</b></div></div>${sizer}`;
+
   // 字體大小：縮放後讓原本看到的段落留在原位
   // 手機畫面窄，最大到 130%，再大版面會超出畫面
   const SIZES = innerWidth <= 600 ? [1, 1.15, 1.3] : [1, 1.15, 1.3, 1.5], FKEY = "font-scale";
@@ -194,9 +206,9 @@
   };
   side.addEventListener("click", pickSize);
   top.addEventListener("click", pickSize);
+  bar.addEventListener("click", pickSize);
 
   // 這一頁屬於哪個步驟：找 pages 裡網址（不含 #）等於本頁的步驟，沒有錨點的優先
-  let bar = null;
   if (D && D.steps && file !== "index.html") {
     const flat = [];
     D.steps.forEach((s) => s.items.forEach((it) => { if (it.pages && it.pages.length) flat.push({ stage: s.stage, ...it }); }));
@@ -207,12 +219,10 @@
       const i = flat.indexOf(cur), prev = flat[i - 1], next = flat[i + 1];
       const go = (it, arrow) => `<a href="${it.pages[0].href}" title="${esc(it.stage)}">${arrow === "←" ? "← " : ""}${esc(it.id)} ${esc(it.name.length > 14 ? it.name.slice(0, 13) + "…" : it.name)}${arrow === "→" ? " →" : ""}</a>`;
       const others = hits.slice(1).map((it) => `<span>・也屬於 ${esc(it.id)}</span>`).join("");
-      bar = document.createElement("div");
-      bar.className = "stepbar";
-      bar.innerHTML = `<div class="in"><div class="crumb"><a href="index.html#steps">${esc(cur.stage)}</a><span>›</span><b>${esc(cur.id)} ${esc(cur.name)}</b><span class="snpill ${cur.status}">${STATUS[cur.status]}</span>${others}</div><span class="sp"></span><div class="pv">${prev ? go(prev, "←") : ""}${next ? go(next, "→") : ""}</div></div>`;
+      bar.querySelector(".in").innerHTML = `<div class="crumb"><a href="index.html#steps">${esc(cur.stage)}</a><span>›</span><b>${esc(cur.id)} ${esc(cur.name)}</b><span class="snpill ${cur.status}">${STATUS[cur.status]}</span>${others}</div><span class="sp"></span><div class="pv">${prev ? go(prev, "←") : ""}${next ? go(next, "→") : ""}</div>`;
     }
   }
-  document.body.prepend(...[side, back, top, bar].filter(Boolean));
+  document.body.prepend(...[side, back, top, bar]);
   let saved = 0;
   try { saved = SIZES.filter((v) => v <= +localStorage.getItem(FKEY)).length - 1; } catch (e) {}
   setSize(saved);
