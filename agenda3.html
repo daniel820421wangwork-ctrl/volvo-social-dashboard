@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>會議 3 討論重點</title>
+<!--
+  會議 3（2026-12-15）討論重點：老師 4 點意見的進度、主要發現、請老師決定的問題、會議 2 待補記的決定
+  內容為手寫；數字來自 kappa.html、compare.html、validation.html。會後把決定寫進 06_會議紀錄/
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefb;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2f45; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+  --accent: #3987e5; --accent-soft: #1d2f45; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.75 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
+a { color: var(--accent); }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+.eyebrow { font-size: 13px; color: var(--text-3); }
+h1 { font-size: 26px; line-height: 1.35; margin: 2px 0 6px; }
+.meta { color: var(--text-2); font-size: 13px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 18px 0 8px; }
+nav.toc a { color: var(--text-2); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); }
+section { margin-top: 36px; scroll-margin-top: 100px; }
+h2 { font-size: 19px; margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; }
+h2 .num { color: var(--text-3); font-size: 14px; font-weight: 500; }
+.lead { color: var(--text-2); margin: 0 0 14px; font-size: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 12px; }
+.done-list { margin: 0; padding-left: 20px; font-size: 14px; }
+.done-list li { margin-bottom: 4px; }
+.q { position: relative; padding-left: 50px; }
+.q .no { position: absolute; left: 16px; top: 16px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; text-align: center; line-height: 24px; }
+.q h3 { font-size: 16px; margin: 0 0 4px; }
+.q p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+.opts { display: grid; gap: 6px; margin: 8px 0; }
+.opt { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.opt.rec { border: 2px solid var(--accent); padding: 5px 9px; }
+.opt .tag { font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 6px; }
+.opt small { display: block; color: var(--text-3); font-size: 12px; }
+.ev { font-size: 13px; color: var(--text-3); }
+.rq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rq .card + .card { margin-top: 0; }
+.rq .k { font-size: 12px; color: var(--accent); font-weight: 600; }
+.rq h3 { font-size: 15px; margin: 2px 0 4px; }
+.rq p { font-size: 13px; color: var(--text-2); margin: 0; line-height: 1.6; }
+.flow { font-size: 13px; color: var(--text-3); text-align: center; margin: 8px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-3); font-weight: 500; font-size: 12px; }
+td code { font-size: 12px; background: var(--surface-2); padding: 0 4px; border-radius: 4px; }
+.layer { font-size: 14px; font-weight: 600; margin: 14px 0 4px; }
+.layer:first-child { margin-top: 0; }
+.scroll { overflow-x: auto; }
+.diff { color: #b25d00; }
+.next ol { margin: 0; padding-left: 20px; font-size: 14px; }
+.next li { margin-bottom: 4px; }
+footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 760px) {
+  .rq { grid-template-columns: minmax(0, 1fr); }
+  header { flex-direction: column; }
+  h1 { font-size: 22px; }
+  .q { padding-left: 16px; padding-top: 44px; }
+  .q .no { top: 12px; }
+}
+.pill { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 8px; line-height: 20px; white-space: nowrap; }
+.pill.done { color: #1f7a4d; background: #e2f3ea; }
+.pill.doing { color: #a15c00; background: #fbeedb; }
+:root[data-theme="dark"] .pill.done { color: #5cc48e; background: #17301f; }
+:root[data-theme="dark"] .pill.doing { color: #e7a44a; background: #36260f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.done { color: #5cc48e; background: #17301f; } :root:not([data-theme="light"]) .pill.doing { color: #e7a44a; background: #36260f; } }
+.pt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pt .card + .card { margin-top: 0; }
+.pt .k { font-size: 12px; color: var(--text-3); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.pt h3 { font-size: 15px; margin: 2px 0 6px; }
+.pt ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.pt li { margin-bottom: 3px; }
+.pt .go { font-size: 13px; margin-top: 8px; }
+.find { margin: 0; padding-left: 20px; font-size: 14px; }
+.find li { margin-bottom: 8px; }
+.find small { display: block; color: var(--text-3); font-size: 12px; }
+td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
+@media (max-width: 760px) { .pt { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">指導教授會議 3・2026-12-15</div>
+      <h1>多模型判讀、主題模型比較與驗證方法</h1>
+      <div class="meta">對照會議 2 老師的 4 點意見報告進度；這次要請老師決定 4 個問題，並補記會議 2 還沒記下的決定</div>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深淺色</button>
+  </header>
+
+  <nav class="toc" aria-label="本頁目錄">
+    <a href="#since">1. 老師 4 點意見的進度</a>
+    <a href="#find">2. 主要發現</a>
+    <a href="#decide">3. 請老師決定的問題</a>
+    <a href="#confirm">4. 會議 2 還沒記下的決定</a>
+    <a href="#next">5. 接下來兩週</a>
+  </nav>
+
+  <section id="since">
+    <h2><span class="num">1</span>會議 2（11-27）老師 4 點意見的進度</h2>
+    <div class="pt">
+      <div class="card">
+        <div class="k">老師第 1 點<span class="pill doing">進行中</span></div>
+        <h3>用多個語言模型代替真人，當 Kappa 的比對組</h3>
+        <ul>
+          <li>8 個模型（Claude、GPT、Gemini、Grok，其中一個多跑一種設定）共 9 份答案，判讀同樣 100 則</li>
+          <li>模型之間的 Kappa 為 0.66～0.82，只有「評價對象」達到 0.82</li>
+          <li>人工盲標頁已完成，還沒標完，所以還不能比「模型和人」</li>
+        </ul>
+        <div class="go"><a href="kappa.html">模型一致性 →</a>　<a href="blind.html">人工盲標 →</a></div>
+      </div>
+      <div class="card">
+        <div class="k">老師第 2 點<span class="pill done">已完成</span></div>
+        <h3>調整 BERTopic、BGE-M3 的參數</h3>
+        <ul>
+          <li>除了原本的設定，另試 5 組：分細、分粗、看大局、嚴格歸類、加文章標題</li>
+          <li>每組都看主題數、關鍵詞連貫度、未歸類比例，以及反諷的結論還成不成立</li>
+        </ul>
+        <div class="go"><a href="compare.html">主題模型比較 →</a></div>
+      </div>
+      <div class="card">
+        <div class="k">老師第 3 點<span class="pill done">已完成</span></div>
+        <h3>試其他類似的模型</h3>
+        <ul>
+          <li>主題模型：LDA、NMF、K-means，各跑 3 次</li>
+          <li>向量模型：把 BGE-M3 換成 Google 的 EmbeddingGemma 2</li>
+          <li>結論：繼續用 BERTopic＋BGE-M3，LDA 當傳統方法的對照</li>
+        </ul>
+        <div class="go"><a href="compare.html#models">換成其他模型 →</a></div>
+      </div>
+      <div class="card">
+        <div class="k">老師第 4 點<span class="pill doing">草案</span></div>
+        <h3>證明模型的結果是正確的</h3>
+        <ul>
+          <li>擬了驗證方法草案：判讀看 7 個角度、主題看 5 個角度</li>
+          <li>主題已完成 3 個角度；判讀要等人工標準答案</li>
+        </ul>
+        <div class="go"><a href="validation.html">驗證方法（草案） →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="find">
+    <h2><span class="num">2</span>主要發現</h2>
+    <div class="card">
+      <ol class="find">
+        <li><b>「談到中國吉利與品牌形象時，反諷比較多」很穩定。</b>五組參數中有四組成立（反諷候選的比例是平均的 1.7～2.0 倍），換成 NMF、K-means 也成立。不靠主題模型、直接找提到中國、吉利、沃爾沃的推文，比例也是平均的 2.11 倍。
+          <small>例外：加文章標題那組不成立（0.9 倍），因為主題變成依「哪一篇文章」分組；LDA 較弱；Google 的向量模型分得太粗，看不出來。</small></li>
+        <li><b>主題的邊界不穩定。</b>參數不變、只換隨機種子，分組相似度（ARI）只有 0.47～0.59。所以只採用多次執行都成立的結論。</li>
+        <li><b>更正一個之前的說法。</b>會議 1 頁面寫過「ACC、怠速熄火的話題反諷也偏高」，查證後不成立：那個主題裡的反諷候選句，沒有一則在講 ACC 或熄火，有一半是「耐撞、坦克」的玩笑話。已在網站上更正。</li>
+        <li><b>語言模型之間只有中度到高度一致。</b>9 份答案對 100 則的類型判斷，全部一致的只有 38 則；反諷、中庸的 Kappa 為 0.67、0.69，比評價對象、方面（約 0.81）低。
+          <small>這本身支持「反諷和中庸難判讀」的論點，但模型一致不代表判斷正確，還要和人工答案比。</small></li>
+        <li><b>目前 100 則盲標題目全部是關鍵字候選句。</b>量不到關鍵字規則漏掉多少反諷和中庸，誤差也約有 ±10 個百分點，所以建議擴充（第 3 節第 2 題）。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="decide">
+    <h2><span class="num">3</span>請老師決定的問題</h2>
+    <p class="lead">藍框為建議。</p>
+
+    <div class="card q"><span class="no">1</span>
+      <h3>主題模型定案用哪一個？</h3>
+      <p>比較過 5 組參數與 4 種替代模型，主要結論在 BERTopic＋BGE-M3 下最穩定。</p>
+      <div class="opts">
+        <div class="opt rec">BERTopic＋BGE-M3（原本的設定），LDA 當對照<span class="tag">建議</span><small>主題依內容分組（保養、糾紛、品牌），結論在多數設定下成立；LDA 是論文常見的傳統方法，放在一起比較能說明為什麼不用它。</small></div>
+        <div class="opt">改用 NMF<small>換隨機種子後最穩定，但這主要是因為起始方式幾乎固定；它不懂語意，只看詞。</small></div>
+      </div>
+    </div>
+
+    <div class="card q"><span class="no">2</span>
+      <h3>人工標準答案要標多少則？</h3>
+      <p>用來檢查模型判讀對不對。題目越多誤差越小，但都要人工標。</p>
+      <div class="opts">
+        <div class="opt rec">400 則（現有 100＋新增 300）<span class="tag">建議</span><small>反諷候選 100、中庸候選 100、隨機一般推文 200；整體誤差約 ±5 個百分點，可估計關鍵字規則漏掉多少。新增部分約 5 小時。</small></div>
+        <div class="opt">500 則<small>誤差再小一點，多標 100 則。</small></div>
+        <div class="opt">維持 100 則<small>最省時，但只有候選句，誤差約 ±10 個百分點。</small></div>
+      </div>
+    </div>
+
+    <div class="card q"><span class="no">3</span>
+      <h3>不找第二位真人，用「自己隔兩週重標」當作人的一致程度，可以嗎？</h3>
+      <p>會議 2 決定用多個語言模型代替第二位真人。但論文仍需要「人能做到多好」的參考，才能說模型的表現夠好。</p>
+      <div class="opts">
+        <div class="opt rec">自己隔兩週重標 50 則<span class="tag">建議</span><small>不用找人，約 1 小時；量的是同一個人前後是否一致。</small></div>
+        <div class="opt">另找一位同學標 100 則<small>量的是兩個人之間是否一致，說服力較高，但要找人並說明判斷標準。</small></div>
+      </div>
+    </div>
+
+    <div class="card q"><span class="no">4</span>
+      <h3>Kappa 0.82 的目標，要用在哪一組比較？</h3>
+      <p>0.82 是計畫書原本定給「兩位真人之間」的目標。模型之間目前是 0.66～0.82。</p>
+      <div class="opts">
+        <div class="opt rec">用在「最好的方法 vs. 人工標準答案」<span class="tag">建議</span><small>模型之間的 Kappa 改當作「這類句子有多難判讀」的參考，不設門檻。</small></div>
+        <div class="opt">模型之間也要達到 0.82<small>門檻較嚴，目前只有評價對象達到。</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="confirm">
+    <h2><span class="num">4</span>會議 2 還沒記下的決定（今天一起確認）</h2>
+    <p class="lead">會議 2 的紀錄裡還沒寫下老師對這幾題的決定。左欄是當時的建議，右欄開會時填。詳細選項見<a href="agenda.html#decide">會議 2 討論重點</a>。</p>
+    <div class="card scroll">
+      <table>
+        <tr><th style="width:34%">問題</th><th>當時的建議</th><th>老師的決定</th></tr>
+        <tr><td>研究主線</td><td>改成「PTT 建立方法 → 套到 Mobile01 → 趨勢應用」三段式</td><td class="blank"></td></tr>
+        <tr><td>五大方面</td><td>保留為主軸，BERTopic 主題為輔</td><td class="blank"></td></tr>
+        <tr><td>趨勢分析用推噓還是模型判斷</td><td>兩者並列對照</td><td class="blank"></td></tr>
+        <tr><td>是否和月掛牌數（銷量）比較</td><td>保留，但降為延伸分析；驗證時先用已知事件對照</td><td class="blank"></td></tr>
+        <tr><td>反諷的對象要不要分開看</td><td>—（會議 2 待辦）</td><td class="blank"></td></tr>
+        <tr><td>分析到品牌層級還是車款層級</td><td>—（會議 2 待辦）</td><td class="blank"></td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="next">
+    <h2><span class="num">5</span>接下來兩週（依老師決定調整）</h2>
+    <div class="card next">
+      <ol>
+        <li>標完現有 100 則盲標，算出 9 個模型和人工的一致程度</li>
+        <li>主題人工檢查：入侵詞測驗與「推文是否符合主題」，約 45 分鐘</li>
+        <li>依第 3 節第 2 題的決定，抽新題目並請各模型判讀</li>
+        <li>把今天的決定寫進會議紀錄，更新研究計畫</li>
+        <li>開始正式爬取 Mobile01</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>會後請把老師的決定記錄到 06_會議紀錄/2026-12-15_*.md，並同步更新 01_研究規劃/研究決策與執行步驟.md。</footer>
+</div>
+<script>
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="progress_data.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
