@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>會議 3 討論重點</title>
 <!--
-  會議 3（2026-12-15）討論重點：老師 4 點意見的進度、主要發現、請老師決定的問題、會議 2 待補記的決定
+  會議 3（2026-12-15）討論重點：老師 4 點意見的進度、主要發現、想和老師討論的問題、會議 2 待補記的結論
   內容為手寫；數字來自 kappa.html、compare.html、validation.html。會後把決定寫進 06_會議紀錄/
 -->
 <style>
@@ -110,7 +110,7 @@ td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
     <div>
       <div class="eyebrow">指導教授會議 3・2026-12-15</div>
       <h1>多模型判讀、主題模型比較與驗證方法</h1>
-      <div class="meta">對照會議 2 老師的 4 點意見報告進度；這次要請老師決定 4 個問題，並補記會議 2 還沒記下的決定</div>
+      <div class="meta">對照會議 2 老師的 4 點意見報告進度；這次想和老師討論 4 個問題，並一起回顧會議 2 還沒記下的結論</div>
     </div>
     <button class="btn" id="themeBtn" type="button">切換深淺色</button>
   </header>
@@ -118,8 +118,8 @@ td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
   <nav class="toc" aria-label="本頁目錄">
     <a href="#since">1. 老師 4 點意見的進度</a>
     <a href="#find">2. 主要發現</a>
-    <a href="#decide">3. 請老師決定的問題</a>
-    <a href="#confirm">4. 會議 2 還沒記下的決定</a>
+    <a href="#decide">3. 想和老師討論的問題</a>
+    <a href="#confirm">4. 會議 2 還沒記下的結論</a>
     <a href="#next">5. 接下來兩週</a>
   </nav>
 
@@ -183,14 +183,14 @@ td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
   </section>
 
   <section id="decide">
-    <h2><span class="num">3</span>請老師決定的問題</h2>
-    <p class="lead">藍框為建議。</p>
+    <h2><span class="num">3</span>想和老師討論的問題</h2>
+    <p class="lead">藍框是我目前的想法，想聽聽老師的意見。</p>
 
     <div class="card q"><span class="no">1</span>
       <h3>主題模型定案用哪一個？</h3>
       <p>比較過 5 組參數與 4 種替代模型，主要結論在 BERTopic＋BGE-M3 下最穩定。</p>
       <div class="opts">
-        <div class="opt rec">BERTopic＋BGE-M3（原本的設定），LDA 當對照<span class="tag">建議</span><small>主題依內容分組（保養、糾紛、品牌），結論在多數設定下成立；LDA 是論文常見的傳統方法，放在一起比較能說明為什麼不用它。</small></div>
+        <div class="opt rec">BERTopic＋BGE-M3（原本的設定），LDA 當對照<span class="tag">目前想法</span><small>主題依內容分組（保養、糾紛、品牌），結論在多數設定下成立；LDA 是論文常見的傳統方法，放在一起比較能說明為什麼不用它。</small></div>
         <div class="opt">改用 NMF<small>換隨機種子後最穩定，但這主要是因為起始方式幾乎固定；它不懂語意，只看詞。</small></div>
       </div>
     </div>
@@ -199,7 +199,7 @@ td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
       <h3>人工標準答案要標多少則？</h3>
       <p>用來檢查模型判讀對不對。題目越多誤差越小，但都要人工標。</p>
       <div class="opts">
-        <div class="opt rec">400 則（現有 100＋新增 300）<span class="tag">建議</span><small>反諷候選 100、中庸候選 100、隨機一般推文 200；整體誤差約 ±5 個百分點，可估計關鍵字規則漏掉多少。新增部分約 5 小時。</small></div>
+        <div class="opt rec">400 則（現有 100＋新增 300）<span class="tag">目前想法</span><small>反諷候選 100、中庸候選 100、隨機一般推文 200；整體誤差約 ±5 個百分點，可估計關鍵字規則漏掉多少。新增部分約 5 小時。</small></div>
         <div class="opt">500 則<small>誤差再小一點，多標 100 則。</small></div>
         <div class="opt">維持 100 則<small>最省時，但只有候選句，誤差約 ±10 個百分點。</small></div>
       </div>
@@ -209,7 +209,7 @@ td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
       <h3>不找第二位真人，用「自己隔兩週重標」當作人的一致程度，可以嗎？</h3>
       <p>會議 2 決定用多個語言模型代替第二位真人。但論文仍需要「人能做到多好」的參考，才能說模型的表現夠好。</p>
       <div class="opts">
-        <div class="opt rec">自己隔兩週重標 50 則<span class="tag">建議</span><small>不用找人，約 1 小時；量的是同一個人前後是否一致。</small></div>
+        <div class="opt rec">自己隔兩週重標 50 則<span class="tag">目前想法</span><small>不用找人，約 1 小時；量的是同一個人前後是否一致。</small></div>
         <div class="opt">另找一位同學標 100 則<small>量的是兩個人之間是否一致，說服力較高，但要找人並說明判斷標準。</small></div>
       </div>
     </div>
@@ -218,18 +218,18 @@ td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
       <h3>Kappa 0.82 的目標，要用在哪一組比較？</h3>
       <p>0.82 是計畫書原本定給「兩位真人之間」的目標。模型之間目前是 0.66～0.82。</p>
       <div class="opts">
-        <div class="opt rec">用在「最好的方法 vs. 人工標準答案」<span class="tag">建議</span><small>模型之間的 Kappa 改當作「這類句子有多難判讀」的參考，不設門檻。</small></div>
+        <div class="opt rec">用在「最好的方法 vs. 人工標準答案」<span class="tag">目前想法</span><small>模型之間的 Kappa 改當作「這類句子有多難判讀」的參考，不設門檻。</small></div>
         <div class="opt">模型之間也要達到 0.82<small>門檻較嚴，目前只有評價對象達到。</small></div>
       </div>
     </div>
   </section>
 
   <section id="confirm">
-    <h2><span class="num">4</span>會議 2 還沒記下的決定（今天一起確認）</h2>
-    <p class="lead">會議 2 的紀錄裡還沒寫下老師對這幾題的決定。左欄是當時的建議，右欄開會時填。詳細選項見<a href="agenda.html#decide">會議 2 討論重點</a>。</p>
+    <h2><span class="num">4</span>會議 2 還沒記下的結論（今天一起回顧）</h2>
+    <p class="lead">會議 2 的紀錄裡還沒寫下這幾題的討論結論。中間是當時我的想法，右欄開會時填。詳細選項見<a href="agenda.html#decide">會議 2 討論重點</a>。</p>
     <div class="card scroll">
       <table>
-        <tr><th style="width:34%">問題</th><th>當時的建議</th><th>老師的決定</th></tr>
+        <tr><th style="width:34%">問題</th><th>當時的想法</th><th>討論結果</th></tr>
         <tr><td>研究主線</td><td>改成「PTT 建立方法 → 套到 Mobile01 → 趨勢應用」三段式</td><td class="blank"></td></tr>
         <tr><td>五大方面</td><td>保留為主軸，BERTopic 主題為輔</td><td class="blank"></td></tr>
         <tr><td>趨勢分析用推噓還是模型判斷</td><td>兩者並列對照</td><td class="blank"></td></tr>
@@ -241,19 +241,19 @@ td.blank { min-width: 110px; border-bottom: 1px dashed var(--border); }
   </section>
 
   <section id="next">
-    <h2><span class="num">5</span>接下來兩週（依老師決定調整）</h2>
+    <h2><span class="num">5</span>接下來兩週（依和老師討論的結果調整）</h2>
     <div class="card next">
       <ol>
         <li>標完現有 100 則盲標，算出 9 個模型和人工的一致程度</li>
         <li>主題人工檢查：入侵詞測驗與「推文是否符合主題」，約 45 分鐘</li>
-        <li>依第 3 節第 2 題的決定，抽新題目並請各模型判讀</li>
-        <li>把今天的決定寫進會議紀錄，更新研究計畫</li>
+        <li>依第 3 節第 2 題的討論結果，抽新題目並請各模型判讀</li>
+        <li>把今天討論的結論寫進會議紀錄，更新研究計畫</li>
         <li>開始正式爬取 Mobile01</li>
       </ol>
     </div>
   </section>
 
-  <footer>會後請把老師的決定記錄到 06_會議紀錄/2026-12-15_*.md，並同步更新 01_研究規劃/研究決策與執行步驟.md。</footer>
+  <footer>會後請把討論的結論記錄到 06_會議紀錄/2026-12-15_*.md，並同步更新 01_研究規劃/研究決策與執行步驟.md。</footer>
 </div>
 <script>
 document.getElementById("themeBtn").onclick = () => {

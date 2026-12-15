@@ -6,7 +6,7 @@ window.MEETINGS_DATA = [
   "form": "待補",
   "brought": [
    "中庸與反諷討論頁 <a href=\"discussion.html\">discussion.html</a>",
-   "會議 2 討論重點 <a href=\"agenda.html\">agenda.html</a>：請老師決定的 4 個問題",
+   "會議 2 討論重點 <a href=\"agenda.html\">agenda.html</a>：想和老師討論的 4 個問題",
    "反諷候選 265 則、中庸候選 391 則",
    "AI 試標 100 則，人工檢查後有 98 則同意 AI 的判斷",
    "BERTopic＋BGE-M3 分出 27 個主題，並與 LLM 標的方面比對"

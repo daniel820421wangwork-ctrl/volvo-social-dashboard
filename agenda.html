@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>會議 2 討論重點</title>
 <!--
-  會議 2（2026-11-27）討論重點：進度摘要、請老師決定的問題、建議的研究主線、欄位定義草案
-  內容為手寫；會後把老師的決定寫進 06_會議紀錄/ 與 01_研究規劃/研究決策與執行步驟.md
+  會議 2（2026-11-27）討論重點：進度摘要、想和老師討論的問題、建議的研究主線、欄位定義草案
+  內容為手寫；會後把討論的結論寫進 06_會議紀錄/ 與 01_研究規劃/研究決策與執行步驟.md
 -->
 <style>
 :root {
@@ -92,14 +92,14 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1p
     <div>
       <div class="eyebrow">指導教授會議 2・2026-11-27</div>
       <h1>研究主線與趨勢分析方向</h1>
-      <div class="meta">這次要請老師決定 4 個問題，決定後才繼續標註與趨勢分析</div>
+      <div class="meta">這次想和老師討論 4 個問題，聽完老師的看法再繼續標註與趨勢分析</div>
     </div>
     <button class="btn" id="themeBtn" type="button">切換深淺色</button>
   </header>
 
   <nav class="toc" aria-label="本頁目錄">
     <a href="#since">1. 上次會議後的進度</a>
-    <a href="#decide">2. 請老師決定的問題</a>
+    <a href="#decide">2. 想和老師討論的問題</a>
     <a href="#rq">3. 建議的研究主線</a>
     <a href="#schema">4. 欄位定義草案</a>
     <a href="#next">5. 接下來兩週</a>
@@ -119,14 +119,14 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1p
   </section>
 
   <section id="decide">
-    <h2><span class="num">2</span>請老師決定的問題</h2>
-    <p class="lead">每題標出建議的選項與理由；藍框為建議。</p>
+    <h2><span class="num">2</span>想和老師討論的問題</h2>
+    <p class="lead">每題列出幾種可能的做法與理由；藍框是我目前的想法，想聽聽老師的意見。</p>
 
     <div class="card q"><span class="no">1</span>
       <h3>研究主線是否改成「PTT 建立方法 → 套到 Mobile01 → 趨勢應用」？</h3>
       <p>原計畫有 4 個研究問題（模型比較、領域適應、跨來源、領先銷量），範圍較廣。上次會議後研究重點已聚焦在中庸與反諷。</p>
       <div class="opts">
-        <div class="opt rec">改成三段式主線<span class="tag">建議</span><small>先在 PTT 把判斷中庸與反諷的方法固定，再原封不動套到 Mobile01 比較差異，最後用在趨勢分析。各段直接接續，論文較聚焦（見下方第 3 節）。</small></div>
+        <div class="opt rec">改成三段式主線<span class="tag">目前想法</span><small>先在 PTT 把判斷中庸與反諷的方法固定，再原封不動套到 Mobile01 比較差異，最後用在趨勢分析。各段直接接續，論文較聚焦（見下方第 3 節）。</small></div>
         <div class="opt">維持原本 4 個研究問題<small>範圍較大，中庸與反諷只是其中一部分。</small></div>
       </div>
     </div>
@@ -135,7 +135,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1p
       <h3>五大方面要保留嗎？</h3>
       <p>五大方面（安全防護、智慧車載、動力續航、內裝空間、售後養護）是計畫書原本定的議題。BERTopic 從資料分出的主題，只有約 51% 的推文能對應到五大方面，其餘多是選車比較、品牌評價、中國車背景、社群互動。</p>
       <div class="opts">
-        <div class="opt rec">五大方面為主軸，BERTopic 主題為輔<span class="tag">建議</span><small>五大方面固定不變，跨平台、跨時間都能比較；BERTopic 用來發現沒預想到的議題（例如「限速 180 政策」「V60 傳動軸問題」這種事件型主題）。</small></div>
+        <div class="opt rec">五大方面為主軸，BERTopic 主題為輔<span class="tag">目前想法</span><small>五大方面固定不變，跨平台、跨時間都能比較；BERTopic 用來發現沒預想到的議題（例如「限速 180 政策」「V60 傳動軸問題」這種事件型主題）。</small></div>
         <div class="opt">改用資料分出的主題<small>更貼近網友實際在聊什麼，但重跑模型主題就會變，跨平台不易對齊。</small></div>
         <div class="opt">取消議題分類，只看整體情感<small>最單純，但趨勢分析與行銷意涵會變弱。</small></div>
       </div>
@@ -146,18 +146,18 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1p
       <h3>趨勢分析要用「推噓」還是「模型判斷的實際態度」？</h3>
       <p>推和噓不一定代表對 Volvo 的態度：噓常常是噓原 PO 或業務，反諷則讓字面和實際意思相反。另外，單篇爆文會主導整條曲線。例如 2021 年「業務糾紛與購車爭議」的噓，有 61% 來自同一篇文章（XC40 業務給錯車）。</p>
       <div class="opts">
-        <div class="opt rec">兩者並列對照<span class="tag">建議</span><small>同一張圖畫「只看推噓」與「模型判斷、經反諷修正的態度」，兩者的落差就是本研究方法的價值，可作為論文的應用驗證。</small></div>
+        <div class="opt rec">兩者並列對照<span class="tag">目前想法</span><small>同一張圖畫「只看推噓」與「模型判斷、經反諷修正的態度」，兩者的落差就是本研究方法的價值，可作為論文的應用驗證。</small></div>
         <div class="opt">只用模型判斷的態度<small>較準確，但看不出方法帶來的差異。</small></div>
         <div class="opt">只用推噓<small>不需要模型，但會被反諷與爆文誤導。</small></div>
       </div>
-      <p class="ev">時間粒度也請老師決定：2025 年後推文量約只剩一半，逐月看許多議題不到 10 則，建議以「季」為主、大議題可看「月」。</p>
+      <p class="ev">時間粒度也想請教老師的看法：2025 年後推文量約只剩一半，逐月看許多議題不到 10 則，建議以「季」為主、大議題可看「月」。</p>
     </div>
 
     <div class="card q"><span class="no">4</span>
       <h3>是否要和 Volvo 月掛牌數（銷量）比較？</h3>
       <p>原計畫的 RQ4 是「輿情是否領先銷量 1～2 個月」，需要監理統計的月掛牌數，目前還沒查能取得的期間與分類。</p>
       <div class="opts">
-        <div class="opt rec">保留，但降為延伸分析<span class="tag">建議</span><small>這週先查資料能否取得；能取得就做簡單的相關與 Granger 檢定，不能取得就改為和事件（新車上市、召回新聞）對照。</small></div>
+        <div class="opt rec">保留，但降為延伸分析<span class="tag">目前想法</span><small>這週先查資料能否取得；能取得就做簡單的相關與 Granger 檢定，不能取得就改為和事件（新車上市、召回新聞）對照。</small></div>
         <div class="opt">維持為主要研究問題<small>需要較長的資料準備時間，且推文量逐年下降，統計檢定力可能不足。</small></div>
         <div class="opt">不做<small>專注在方法與趨勢描述。</small></div>
       </div>
@@ -210,7 +210,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1p
   </section>
 
   <section id="next">
-    <h2><span class="num">5</span>接下來兩週（依老師決定調整）</h2>
+    <h2><span class="num">5</span>接下來兩週（依和老師討論的結果調整）</h2>
     <div class="card next">
       <ol>
         <li>依決定改寫研究問題，更新研究計畫</li>
@@ -222,7 +222,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1p
     </div>
   </section>
 
-  <footer>會後請把老師的決定記錄到 06_會議紀錄/，並同步更新 01_研究規劃/研究決策與執行步驟.md。</footer>
+  <footer>會後請把討論的結論記錄到 06_會議紀錄/，並同步更新 01_研究規劃/研究決策與執行步驟.md。</footer>
 </div>
 <script>
 document.getElementById("themeBtn").onclick = () => {
