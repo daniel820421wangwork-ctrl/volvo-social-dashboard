@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>驗證方法（草案）</title>
+<!--
+  步驟 3.9 驗證方法草案：回應會議 2 老師第 4 點「證明模型的結果是正確的」
+  內容為手寫，底稿是 06_會議紀錄/2026-11-27 的「後續想法 4」；數字來自 kappa.html、compare.html
+  老師決定後，把決定寫進 06_會議紀錄/ 與 01_研究規劃/研究決策與執行步驟.md，再更新這頁
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefb;
+  --done: #1f7a4d; --done-soft: #e2f3ea; --doing: #a15c00; --doing-soft: #fbeedb;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2f45;
+    --done: #5cc48e; --done-soft: #17301f; --doing: #e7a44a; --doing-soft: #36260f; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+  --accent: #3987e5; --accent-soft: #1d2f45;
+  --done: #5cc48e; --done-soft: #17301f; --doing: #e7a44a; --doing-soft: #36260f; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.75 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
+a { color: var(--accent); }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+.eyebrow { font-size: 13px; color: var(--text-3); }
+h1 { font-size: 26px; line-height: 1.35; margin: 2px 0 6px; }
+.meta { color: var(--text-2); font-size: 13px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 18px 0 8px; }
+nav.toc a { color: var(--text-2); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); }
+section { margin-top: 36px; scroll-margin-top: 100px; }
+h2 { font-size: 19px; margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; }
+h2 .num { color: var(--text-3); font-size: 14px; font-weight: 500; }
+.lead { color: var(--text-2); margin: 0 0 14px; font-size: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 12px; }
+.card p { margin: 0 0 8px; font-size: 14px; }
+.card p:last-child { margin-bottom: 0; }
+ul.plain { margin: 0; padding-left: 20px; font-size: 14px; }
+ul.plain li { margin-bottom: 4px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.two .card + .card { margin-top: 0; }
+.two h3 { font-size: 16px; margin: 0 0 4px; }
+.two .sum { font-size: 13px; color: var(--text-3); margin-top: 8px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 0 8px; line-height: 20px; white-space: nowrap; }
+.pill.done { color: var(--done); background: var(--done-soft); }
+.pill.doing { color: var(--doing); background: var(--doing-soft); }
+.pill.todo { color: var(--text-3); background: var(--surface-2); }
+.layers { display: grid; gap: 10px; }
+.layer { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow); }
+.layer .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.layer h3 { font-size: 15px; margin: 0; }
+.layer h3 .n { color: var(--accent); margin-right: 6px; }
+.layer .q { font-size: 13px; color: var(--text-3); margin: 0 0 4px; }
+.layer p { font-size: 14px; margin: 4px 0 0; color: var(--text-2); }
+.layer p b { color: var(--text); font-weight: 600; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-3); font-weight: 500; font-size: 12px; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+tr.total td { font-weight: 600; border-bottom: none; }
+.scroll { overflow-x: auto; }
+.note { font-size: 13px; color: var(--text-3); margin: 10px 0 0; }
+.why { border-left: 3px solid var(--doing); padding: 2px 0 2px 12px; margin: 0 0 12px; font-size: 14px; }
+.why b { color: var(--doing); }
+.crit { margin: 0; padding-left: 20px; font-size: 14px; }
+.crit li { margin-bottom: 6px; }
+.crit small { display: block; color: var(--text-3); font-size: 12px; }
+.qq { position: relative; padding-left: 50px; }
+.qq .no { position: absolute; left: 16px; top: 16px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; text-align: center; line-height: 24px; }
+.qq h3 { font-size: 16px; margin: 0 0 4px; }
+.qq p { color: var(--text-2); }
+.opts { display: grid; gap: 6px; margin: 8px 0 0; }
+.opt { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.opt.rec { border: 2px solid var(--accent); padding: 5px 9px; }
+.opt .tag { font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 6px; }
+.opt small { display: block; color: var(--text-3); font-size: 12px; }
+td .who { font-size: 12px; color: var(--text-3); }
+footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 760px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  header { flex-direction: column; }
+  h1 { font-size: 22px; }
+  .qq { padding-left: 16px; padding-top: 44px; }
+  .qq .no { top: 12px; }
+  .layer .hd { flex-direction: column; gap: 2px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">步驟 3.9・草案・2026-12-15</div>
+      <h1>怎麼證明模型的結果是對的</h1>
+      <div class="meta">回應會議 2 老師的第 4 點。這是草案，第 7 節的 3 個問題要請老師決定。</div>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深淺色</button>
+  </header>
+
+  <nav class="toc" aria-label="本頁目錄">
+    <a href="#overview">1. 總覽</a>
+    <a href="#gold">2. 標準答案</a>
+    <a href="#labels">3. 判讀的驗證</a>
+    <a href="#topics">4. 主題的驗證</a>
+    <a href="#criteria">5. 怎樣算通過</a>
+    <a href="#order">6. 執行順序</a>
+    <a href="#decide">7. 請老師決定</a>
+    <a href="#limits">8. 限制</a>
+  </nav>
+
+  <section id="overview">
+    <h2><span class="num">1</span>總覽</h2>
+    <p class="lead">任何一種證據單獨拿出來都不夠。做法是從幾個不同的角度檢查，每個角度都通過，結果才有說服力。要驗證的結果分成兩類：</p>
+    <div class="two">
+      <div class="card">
+        <h3>A. 判讀：這則推文是不是反諷、中庸</h3>
+        <p>語言模型對每則推文的判斷（類型、真正態度、評價對象、方面）對不對。</p>
+        <div class="sum">7 個角度：已完成 0、進行中 2、未開始 5</div>
+      </div>
+      <div class="card">
+        <h3>B. 主題：網友在聊哪些議題</h3>
+        <p>BERTopic 分出的主題有沒有意義，「中國吉利話題的反諷偏多」這類結論可不可靠。</p>
+        <div class="sum">5 個角度：已完成 3、未開始 2</div>
+      </div>
+    </div>
+    <p class="note">兩類都要靠一份人工標的「標準答案」，所以第 2 節先說明標準答案怎麼做。</p>
+  </section>
+
+  <section id="gold">
+    <h2><span class="num">2</span>標準答案：人工盲標的題目要多少、怎麼抽</h2>
+    <div class="card">
+      <div class="why"><b>目前的 100 則不夠。</b>原因有兩個：</div>
+      <ul class="plain">
+        <li><b>全部來自關鍵字規則撈出的候選句</b>（反諷候選 50 則、中庸候選 50 則），沒有一般推文。這樣量不到規則漏掉多少反諷與中庸，也估計不出整體資料裡反諷占多少。</li>
+        <li><b>誤差太大。</b>只有 100 則時，正確率的誤差範圍約 ±10 個百分點；拆到「反諷」一類只剩約 30 則，誤差更大。</li>
+      </ul>
+      <p style="margin-top:10px">不過這 100 則已經有 9 份語言模型答案，<b>先標完它</b>，馬上就能算出各模型和人工的一致程度。之後再加題目。</p>
+    </div>
+
+    <div class="card">
+      <p><b>建議：擴充到 400 則（現有 100 則＋新增 300 則）</b>，分三組抽：</p>
+      <div class="scroll">
+        <table>
+          <tr><th>組別</th><th>從哪裡抽</th><th class="num">現有</th><th class="num">新增</th><th class="num">合計</th><th>用途</th></tr>
+          <tr><td>反諷候選</td><td>關鍵字規則撈出的 265 則</td><td class="num">50</td><td class="num">50</td><td class="num">100</td><td>判讀反諷準不準</td></tr>
+          <tr><td>中庸候選</td><td>關鍵字規則撈出的 391 則</td><td class="num">50</td><td class="num">50</td><td class="num">100</td><td>判讀中庸準不準</td></tr>
+          <tr><td>一般推文</td><td>其餘約 4.8 萬則，隨機抽</td><td class="num">0</td><td class="num">200</td><td class="num">200</td><td>規則漏掉多少、平常的推文判得準不準</td></tr>
+          <tr class="total"><td>合計</td><td></td><td class="num">100</td><td class="num">300</td><td class="num">400</td><td>整體誤差約 ±5 個百分點</td></tr>
+        </table>
+      </div>
+      <ul class="plain" style="margin-top:10px">
+        <li>用固定的隨機種子抽，別人照做能抽到同樣的題目。</li>
+        <li>新題目用同一個<a href="blind.html">盲標頁</a>、同一份判斷標準；9 個語言模型也判讀同樣的 400 則。</li>
+        <li>工作量以每則約 1 分鐘估計，新增 300 則約 5 小時，可以分幾次做。等你標完現有 100 則，再依實際速度修正。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="labels">
+    <h2><span class="num">3</span>A. 判讀的驗證</h2>
+    <p class="lead">從最基本的「和人工答案比」開始，一層一層加上去。</p>
+    <div class="layers">
+      <div class="layer">
+        <div class="hd"><h3><span class="n">①</span>和標準答案比對</h3><span class="pill todo">未開始・等盲標</span></div>
+        <div class="q">模型判斷得對不對？</div>
+        <p>每個模型和人工答案的正確率、Kappa，以及反諷、中庸兩類的 F1（同時看「抓到多少」和「抓到的有多少是對的」）。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">②</span>人自己有多一致</h3><span class="pill todo">未開始</span></div>
+        <div class="q">模型的表現算好嗎？要有一個「人能做到多好」的參考。</div>
+        <p>老師決定不找第二位真人，改用多個模型當比對組。建議另外加一個便宜的做法：<b>兩週後不看之前的答案，自己重標其中 50 則</b>，算出你前後兩次的 Kappa。模型和你的一致程度如果接近這個數字，就可以說模型達到人的水準。<small style="color:var(--text-3)">（待老師決定，見第 7 節）</small></p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">③</span>多個模型的共識</h3><span class="pill doing">進行中</span></div>
+        <div class="q">結果是不是某一個模型自己的偏好？</div>
+        <p>9 份模型答案已完成。判讀類型的 Fleiss Kappa 為 <b>0.66</b>（95% 信賴區間 0.59～0.72），六個欄位中只有評價對象（0.82）達到 0.82 的目標（<a href="kappa.html">模型一致性</a>）。下一步：把多數決的共識答案也拿去和標準答案比，看共識是否比單一模型準。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">④</span>和簡單的方法比</h3><span class="pill todo">未開始</span></div>
+        <div class="q">用語言模型真的比較好嗎？</div>
+        <p>在同一份標準答案上比較：關鍵字規則、PTT 推噓標記、單一語言模型、多模型共識，之後再加微調 RoBERTa（步驟 3.2）。目前關鍵字規則撈出的候選句，AI 試標判定約一半是真的反諷或中庸，這就是要贏過的基準。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">⑤</span>差異是不是運氣</h3><span class="pill doing">部分完成</span></div>
+        <div class="q">兩個方法差幾個百分點，算不算真的有差？</div>
+        <p>Kappa 已附 95% 信賴區間（bootstrap，重抽 2,000 次）。兩個方法在同一批題目上的差異，用 McNemar 檢定。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">⑥</span>換個設定還成立嗎</h3><span class="pill todo">未開始</span></div>
+        <div class="q">答案會不會因為重跑一次、換個問法就變了？</div>
+        <p>同一個模型重跑 3 次，再換一種提示詞寫法，看答案改變的比例。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">⑦</span>錯在哪裡</h3><span class="pill todo">未開始</span></div>
+        <div class="q">模型在什麼情況下會判錯？</div>
+        <p>把判錯的推文分類，例如缺上下文、網路用語、評價對象判斷錯。誠實列出限制，反而讓結果更可信，也是論文討論章的材料。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="topics">
+    <h2><span class="num">4</span>B. 主題的驗證</h2>
+    <p class="lead">數字指標已經做完，缺的是「人看了也同意」和「對得上真實世界」。</p>
+    <div class="layers">
+      <div class="layer">
+        <div class="hd"><h3><span class="n">①</span>數字指標</h3><span class="pill done">已完成</span></div>
+        <div class="q">主題的關鍵詞是否常一起出現、主題之間是否重複太多？</div>
+        <p>五組參數與 LDA、NMF、K-means、EmbeddingGemma 2 都算了主題一致性（NPMI）與多樣性（<a href="compare.html">主題模型比較</a>）。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">②</span>換隨機種子、換模型</h3><span class="pill done">已完成</span></div>
+        <div class="q">重跑一次，主題和結論還一樣嗎？</div>
+        <p>主題邊界不太穩定：BGE-M3＋BERTopic 換隨機種子後的相似度（ARI）只有 0.47～0.59。但<b>「中國吉利與品牌形象的反諷偏多」</b>在五組參數中有四組成立，換成 NMF、K-means 也成立，LDA 較弱，Google 的模型無法判斷。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">③</span>不靠主題模型，直接查字</h3><span class="pill done">已完成</span></div>
+        <div class="q">結論是不是主題模型分出來的假象？</div>
+        <p>直接找出提到中國、吉利、沃爾沃的 2,252 則推文，反諷候選比例是平均的 <b>2.11 倍</b>，和主題模型的結果一致。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">④</span>人工檢查主題</h3><span class="pill todo">未開始</span></div>
+        <div class="q">人看了也覺得這些主題有意義嗎？</div>
+        <p><b>入侵詞測驗</b>：每個主題的 5 個關鍵詞裡混進 1 個別的主題的詞，看你挑不挑得出來。亂猜答對的機率是 1/6，答對率遠高於此，表示主題有意義。27 題，約 15 分鐘。<br>
+        <b>推文是否相符</b>：每個主題抽 5 則推文，判斷是不是真的在談這個主題。135 則，約 30 分鐘。</p>
+      </div>
+      <div class="layer">
+        <div class="hd"><h3><span class="n">⑤</span>和真實事件對照</h3><span class="pill todo">未開始</span></div>
+        <div class="q">模型抓到的變化，和真實世界對得上嗎？</div>
+        <p>在<a href="trend.html">議題趨勢</a>上標出已知事件，例如 EX30 上市、V60 傳動軸問題、限速 180 公里（日期待查），看相關主題是不是在那時變多。要不要和銷量比，等老師決定。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="criteria">
+    <h2><span class="num">5</span>怎樣算通過（建議門檻，待老師確認）</h2>
+    <div class="card">
+      <ol class="crit">
+        <li>最好的方法和標準答案的 Kappa 至少 0.61，目標仍是計畫書的 0.82。
+          <small>0.61～0.80 在常用的 Landis 與 Koch（1977）分級中屬於「高度一致」。</small></li>
+        <li>模型和你的一致程度，不低於你自己前後兩次的一致程度。
+          <small>做到這點，就可以說「模型和人一樣穩定」。</small></li>
+        <li>反諷、中庸兩類的 F1 明顯高於關鍵字規則，McNemar 檢定 p &lt; 0.05。</li>
+        <li>入侵詞測驗的答對率遠高於 1/6，並逐題列出；推文和主題相符比例低的主題，不拿來下結論。</li>
+        <li>最後用通過驗證的模型判讀全部推文，重算各主題的反諷比例；「中國吉利話題反諷偏多」要在這一步也成立。
+          <small>目前這個結論是用關鍵字候選句算的，候選句只有約一半是真的反諷。</small></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="order">
+    <h2><span class="num">6</span>執行順序與分工</h2>
+    <div class="card scroll">
+      <table>
+        <tr><th>順序</th><th>要做的事</th><th>誰</th><th>時間（估計）</th><th>做完可以得到</th></tr>
+        <tr><td>1</td><td>標完現有 100 則（<a href="blind.html">人工盲標</a>）</td><td>你</td><td>約 1.5～2 小時</td><td>9 個模型和人工的一致程度（判讀 ①）</td></tr>
+        <tr><td>2</td><td>主題人工檢查</td><td>我做測驗頁，你作答</td><td>約 45 分鐘</td><td>主題 ④</td></tr>
+        <tr><td>3</td><td>抽新增的 300 則，請 9 個模型判讀</td><td>我</td><td>—</td><td>擴充的題目與模型答案</td></tr>
+        <tr><td>4</td><td>標新增的 300 則</td><td>你</td><td>約 5 小時，可分次</td><td>400 則標準答案</td></tr>
+        <tr><td>5</td><td>自我重標 50 則（第 1 步的兩週後）</td><td>你</td><td>約 1 小時</td><td>判讀 ②</td></tr>
+        <tr><td>6</td><td>和簡單方法比、統計檢定、重跑、錯誤分析</td><td>我</td><td>—</td><td>判讀 ③～⑦</td></tr>
+        <tr><td>7</td><td>查已知事件的日期，標到議題趨勢上</td><td>我查，你確認</td><td>—</td><td>主題 ⑤</td></tr>
+      </table>
+    </div>
+    <p class="note">第 1、2 步不用等老師決定就可以先做；第 3～5 步依第 7 節的決定調整。</p>
+  </section>
+
+  <section id="decide">
+    <h2><span class="num">7</span>請老師決定的問題</h2>
+    <p class="lead">藍框為建議。</p>
+    <div class="card qq"><span class="no">1</span>
+      <h3>標準答案要標多少則？</h3>
+      <p>題目越多誤差越小，但都要人工標。</p>
+      <div class="opts">
+        <div class="opt rec">400 則（現有 100＋新增 300）<span class="tag">建議</span><small>整體誤差約 ±5 個百分點，含 200 則一般推文，可估計關鍵字規則漏掉多少。</small></div>
+        <div class="opt">500 則<small>誤差再小一點，多標 100 則（約多 1.5 小時）。</small></div>
+        <div class="opt">維持 100 則<small>最省時，但只有候選句，量不到規則漏掉的部分，誤差約 ±10 個百分點。</small></div>
+      </div>
+    </div>
+    <div class="card qq"><span class="no">2</span>
+      <h3>不找第二位真人，用「自己隔兩週重標」當作人的一致程度，可以嗎？</h3>
+      <p>會議 2 已決定用多個語言模型代替第二位真人。但論文仍需要一個「人能做到多好」的參考，才能說模型的表現夠好。</p>
+      <div class="opts">
+        <div class="opt rec">自己隔兩週重標 50 則<span class="tag">建議</span><small>不用找人，約 1 小時；量的是「同一個人前後是否一致」。</small></div>
+        <div class="opt">另找一位同學標 100 則<small>量的是「兩個人之間是否一致」，說服力較高，但要找人並說明判斷標準。</small></div>
+      </div>
+    </div>
+    <div class="card qq"><span class="no">3</span>
+      <h3>對照真實世界時，要不要用銷量？</h3>
+      <p>這和會議 2 的待決問題「是否和銷量比較」相同，老師的決定還沒補記。</p>
+      <div class="opts">
+        <div class="opt rec">先用已知事件對照<span class="tag">建議</span><small>只要查事件日期，馬上可以做。</small></div>
+        <div class="opt">事件＋監理統計月掛牌數<small>說服力更強，但要先確認掛牌數能取得的期間與分類（步驟 1.5）。</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2><span class="num">8</span>限制</h2>
+    <div class="card">
+      <ul class="plain">
+        <li><b>標準答案只有一位標註者。</b>判斷可能帶有個人偏好；用清楚的判斷標準和自我重標來減輕，並在論文中說明。</li>
+        <li><b>模型之間一致，不代表判斷正確。</b>不同模型可能犯同樣的錯，所以一定要有人工答案。</li>
+        <li><b>一般推文裡反諷很少。</b>隨機抽的 200 則裡可能只有幾則反諷，「規則漏掉多少反諷」只能粗估。</li>
+        <li><b>文獻尚未查證。</b>Gilardi 等人（2023）、Törnberg（2023）比較語言模型與人工標註；Chang 等人（2009）提出入侵詞測驗。正式引用前要確認。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>底稿：06_會議紀錄/2026-11-27「後續想法 4」。老師決定後，把決定寫進 06_會議紀錄/，並更新 01_研究規劃/研究決策與執行步驟.md 和這頁。</footer>
+</div>
+<script>
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<script src="progress_data.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

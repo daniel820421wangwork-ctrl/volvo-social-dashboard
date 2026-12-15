@@ -20,6 +20,7 @@
     { href: "topic_map.html", label: "主題地圖", group: "分析", icon: "map" },
     { href: "compare.html", label: "主題模型比較", group: "分析", icon: "tune" },
     { href: "trend.html", label: "議題趨勢", group: "分析", icon: "trend" },
+    { href: "validation.html", label: "驗證方法（草案）", group: "分析", icon: "shield" },
   ];
   const ICONS = {
     home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
@@ -35,6 +36,7 @@
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     tune: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     fold: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14M16 9.500L13.5 12l2.5 2.5"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   };
   const svg = (name) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
