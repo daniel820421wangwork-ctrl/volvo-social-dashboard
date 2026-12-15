@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>參考文獻</title>
+<!--
+  參考文獻：每篇一個 article（引用格式、摘要、研究設計、結果、可參考的地方、差異）
+  內容為手寫；摘要依原文自行整理，不轉貼原文段落
+-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e1dc; --grid: #e9e8e4;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7974;
+  --accent: #2a78d6; --accent-soft: #e3eefb;
+  --shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+    --accent: #3987e5; --accent-soft: #1d2f45; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232322; --border: #2e2e2c; --grid: #2a2a28;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86;
+  --accent: #3987e5; --accent-soft: #1d2f45; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.75 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
+a { color: var(--accent); }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+.eyebrow { font-size: 13px; color: var(--text-3); }
+h1 { font-size: 26px; line-height: 1.35; margin: 2px 0 6px; }
+.meta { color: var(--text-2); font-size: 13px; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin: 18px 0 8px; }
+nav.toc a { color: var(--text-2); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); }
+section { margin-top: 36px; scroll-margin-top: 100px; }
+h2 { font-size: 19px; margin: 0 0 6px; display: flex; align-items: baseline; gap: 10px; }
+h2 .num { color: var(--text-3); font-size: 14px; font-weight: 500; }
+.lead { color: var(--text-2); margin: 0 0 14px; font-size: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow); }
+.card + .card { margin-top: 12px; }
+.done-list { margin: 0; padding-left: 20px; font-size: 14px; }
+.done-list li { margin-bottom: 4px; }
+.q { position: relative; padding-left: 50px; }
+.q .no { position: absolute; left: 16px; top: 16px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; text-align: center; line-height: 24px; }
+.q h3 { font-size: 16px; margin: 0 0 4px; }
+.q p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+.opts { display: grid; gap: 6px; margin: 8px 0; }
+.opt { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.opt.rec { border: 2px solid var(--accent); padding: 5px 9px; }
+.opt .tag { font-size: 12px; color: var(--accent); font-weight: 600; margin-left: 6px; }
+.opt small { display: block; color: var(--text-3); font-size: 12px; }
+.ev { font-size: 13px; color: var(--text-3); }
+.rq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rq .card + .card { margin-top: 0; }
+.rq .k { font-size: 12px; color: var(--accent); font-weight: 600; }
+.rq h3 { font-size: 15px; margin: 2px 0 4px; }
+.rq p { font-size: 13px; color: var(--text-2); margin: 0; line-height: 1.6; }
+.flow { font-size: 13px; color: var(--text-3); text-align: center; margin: 8px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-3); font-weight: 500; font-size: 12px; }
+td code { font-size: 12px; background: var(--surface-2); padding: 0 4px; border-radius: 4px; }
+.layer { font-size: 14px; font-weight: 600; margin: 14px 0 4px; }
+.layer:first-child { margin-top: 0; }
+.scroll { overflow-x: auto; }
+.diff { color: #b25d00; }
+.next ol { margin: 0; padding-left: 20px; font-size: 14px; }
+.next li { margin-bottom: 4px; }
+footer { margin-top: 40px; font-size: 12px; color: var(--text-3); border-top: 1px solid var(--border); padding-top: 12px; }
+@media (max-width: 760px) {
+  .rq { grid-template-columns: minmax(0, 1fr); }
+  header { flex-direction: column; }
+  h1 { font-size: 22px; }
+  .q { padding-left: 16px; padding-top: 44px; }
+  .q .no { top: 12px; }
+}
+.paper { margin-top: 28px; }
+.ptag { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0 9px; line-height: 22px; }
+.ptitle { font-size: 21px; line-height: 1.4; margin: 8px 0 4px; display: block; }
+.pmeta { font-size: 13px; color: var(--text-2); }
+.paper section { margin-top: 26px; }
+.sh { font-size: 16px; margin: 0 0 8px; }
+.cite-k { font-size: 12px; color: var(--text-3); margin: 0 0 4px; }
+.cite { font-size: 14px; margin: 0 0 14px; overflow-wrap: anywhere; }
+pre.bib { font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; margin: 0; overflow-x: auto; white-space: pre; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.note { font-size: 13px; color: var(--text-3); margin: 10px 0 0; }
+.card p { font-size: 14px; margin: 0; }
+.find { margin: 0; padding-left: 20px; font-size: 14px; }
+.find li { margin-bottom: 8px; }
+ul.plain { margin: 0; padding-left: 20px; font-size: 14px; }
+ul.plain li { margin-bottom: 4px; }
+.uses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.uses .card + .card { margin-top: 0; }
+.use .k { font-size: 12px; color: var(--accent); font-weight: 600; }
+.use h4 { font-size: 15px; margin: 2px 0 6px; }
+.use p { color: var(--text-2); line-height: 1.7; }
+.use .go { font-size: 13px; margin-top: 8px; }
+@media (max-width: 760px) { .uses { grid-template-columns: minmax(0, 1fr); } .ptitle { font-size: 18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">文獻</div>
+      <h1>參考文獻</h1>
+      <div class="meta">每篇附上引用格式、重點摘要，以及可以參考的地方。摘要是我讀完全文後自己整理的，數字都是原文表格裡的值。</div>
+    </div>
+    <button class="btn" id="themeBtn" type="button">切換深淺色</button>
+  </header>
+
+  <nav class="toc" aria-label="本頁目錄">
+    <a href="#jang2024">Jang 等人（2024）上下文與人類分歧對反諷偵測的影響</a>
+  </nav>
+
+  <article id="jang2024" class="paper">
+    <div class="ptag"><span class="chip">反諷</span><span class="chip">上下文</span><span class="chip">標註者分歧</span><span class="chip">驗證方法</span></div>
+    <h2 class="ptitle">Context vs. Human Disagreement in Sarcasm Detection</h2>
+    <div class="pmeta">Hyewon Jang、Moritz Jakob、Diego Frassinelli（德國康斯坦茨大學語言學系；Frassinelli 另屬慕尼黑大學 CIS）・FigLang 2024・7 頁</div>
+
+    <section id="jang2024-cite">
+      <h3 class="sh">引用格式</h3>
+      <div class="card">
+        <div class="cite-k">APA 第 7 版</div>
+        <p class="cite" id="apa">Jang, H., Jakob, M., &amp; Frassinelli, D. (2024). Context vs. human disagreement in sarcasm detection. In D. Ghosh, S. Muresan, A. Feldman, T. Chakrabarty, &amp; E. Liu (Eds.), <i>Proceedings of the 4th Workshop on Figurative Language Processing (FigLang 2024)</i> (pp. 1–7). Association for Computational Linguistics. https://doi.org/10.18653/v1/2024.figlang-1.1</p>
+        <div class="cite-k">BibTeX（ACL Anthology 官方）</div>
+        <pre class="bib" id="bib">@inproceedings{jang-etal-2024-context,
+    title = "Context vs. Human Disagreement in Sarcasm Detection",
+    author = "Jang, Hyewon and Jakob, Moritz and Frassinelli, Diego",
+    editor = "Ghosh, Debanjan and Muresan, Smaranda and Feldman, Anna and Chakrabarty, Tuhin and Liu, Emmy",
+    booktitle = "Proceedings of the 4th Workshop on Figurative Language Processing ({F}ig{L}ang 2024)",
+    month = jun,
+    year = "2024",
+    address = "Mexico City, Mexico (Hybrid)",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.figlang-1.1/",
+    doi = "10.18653/v1/2024.figlang-1.1",
+    pages = "1--7"
+}</pre>
+        <div class="row-btns"><button class="btn" type="button" data-copy="apa">複製 APA</button><button class="btn" type="button" data-copy="bib">複製 BibTeX</button></div>
+        <p class="note">論文頁面：<a href="https://aclanthology.org/2024.figlang-1.1/">ACL Anthology 2024.figlang-1.1</a>。本頁依第 2 版（v2）PDF 整理；網站沒有說明 v2 和 v1 差在哪裡。</p>
+      </div>
+    </section>
+
+    <section id="jang2024-sum">
+      <h3 class="sh">一段話摘要</h3>
+      <div class="card">
+        <p>這篇想知道：判斷一句話是不是反諷，需要多少上下文？作者用英文影集《Friends》的 24 個情境，請人寫回應，再讓另一批人在「沒有上下文」「短上下文」「長上下文」三種條件下判斷回應是不是反諷，也拿 BERT 等模型來判斷。結果是：<b>有上下文比沒有好很多，但上下文再加長，對人沒有額外幫助</b>；對模型也一樣，只有在<b>人與人意見不一致的難題上，長上下文才比短上下文有幫助</b>。另外，人和人之間的一致程度非常低（Kappa 0.17），但不論拿哪一組評分當標準，模型的表現趨勢都一樣。</p>
+      </div>
+    </section>
+
+    <section id="jang2024-design">
+      <h3 class="sh">研究怎麼做</h3>
+      <div class="card scroll">
+        <table>
+          <tr><th style="width:22%">項目</th><th>內容</th></tr>
+          <tr><td>資料來源</td><td>改編自 MUStARD 反諷資料集（Castro 等人，2019），挑出 24 個《Friends》兩人對話情境，人名改掉，避免被認出是影集。</td></tr>
+          <tr><td>上下文的三種條件</td><td><b>無上下文</b>：只看回應。<b>短上下文</b>：原本的前一句台詞，平均 26 個英文字。<b>長上下文</b>：作者依劇情補寫的情境敘述，平均 66 個字。</td></tr>
+          <tr><td>回應怎麼來</td><td>請 32 位英語母語者讀情境後自由回應，沒有要求要反諷。熟悉《Friends》或認出 3 個以上場景的 14 人被排除，剩 18 人。</td></tr>
+          <tr><td>人工判斷</td><td>另一批人用 6 級量表評「有多反諷」，之後轉成是／否。每則由 3 人評，共 1,296 則（三種條件各 432 則）。</td></tr>
+          <tr><td>模型</td><td>BERT、RoBERTa、DistilBERT，用 MUStARD 其餘資料微調後測試；4 個隨機種子 × 5 折取平均，看 Macro-F1。沒有用 GPT 這類大型語言模型。</td></tr>
+          <tr><td>統計</td><td>廣義線性混合模型（評分者與題目當隨機效果），再做兩兩比較。</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="jang2024-result">
+      <h3 class="sh">主要結果</h3>
+      <div class="card">
+        <ol class="find">
+          <li><b>有上下文，人更容易看出反諷。</b>被判為反諷的比例：無上下文 23%、短上下文 42%、長上下文 46%。無上下文時被判為「不是反諷」的回應，約 38% 在有上下文後改判為反諷。</li>
+          <li><b>上下文加長，對人沒有額外幫助。</b>有上下文都顯著高於沒有上下文；長和短之間，三組評分中只有一組有差。</li>
+          <li><b>人和人很不一致，而且上下文越多越不一致。</b>整體 Fleiss Kappa 只有 0.17；無上下文 0.18、短 0.13、長 0.10。原本 MUStARD 論文報告的是 0.23。</li>
+          <li><b>模型也是有上下文才好。</b>以三人合併的答案為標準，BERT 的 Macro-F1：無上下文 0.34、短 0.54、長 0.55；RoBERTa、DistilBERT 趨勢相同。</li>
+          <li><b>難題才需要長上下文。</b>三人都同意的題目，有上下文就夠了（BERT 答對率：長、短都是 0.60，無上下文 0.55）；三人意見分歧的題目，長上下文比較好（選到多數意見的比例：長 0.54、短 0.51、無 0.50）。</li>
+          <li><b>標準答案不一致，結論仍然穩定。</b>模型拿不同組評分當標準時，錯在不同題目，但整體趨勢不變。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="jang2024-use">
+      <h3 class="sh">可以參考的地方</h3>
+      <p class="lead">對照我們目前的做法，整理出可以借用的地方。</p>
+      <div class="uses">
+        <div class="card use">
+          <div class="k">判讀實驗・上下文</div>
+          <h4>把「給多少上下文」做成正式的比較</h4>
+          <p>這篇的三種條件，剛好對應我們手上的三種：只給推文、文章標題加前後各 2 則推文（目前盲標與模型的預設）、展開原文與更多推文。可以讓語言模型在三種條件下各判讀一次，看反諷、中庸的判讀差多少。這能直接回答「反諷常要看上下文」這件事，也和會議 1 提過的做法一致。</p>
+          <div class="go"><a href="blind.html">人工盲標</a>　<a href="discussion.html">會議 1：中庸與反諷</a></div>
+        </div>
+        <div class="card use">
+          <div class="k">盲標・紀錄</div>
+          <h4>我們已經在記錄「有沒有展開上下文」</h4>
+          <p>盲標頁會記下哪幾則展開過原文。可以像這篇一樣，把「需要更多上下文才看得懂」的題目分開分析，看這些題目是不是正好是反諷或中庸，模型是不是也比較容易判錯。</p>
+          <div class="go"><a href="blind.html">人工盲標</a></div>
+        </div>
+        <div class="card use">
+          <div class="k">驗證・Kappa 目標</div>
+          <h4>反諷本來就很難判得一致</h4>
+          <p>這篇的真人評分者 Kappa 只有 0.17，原本的資料集是 0.23。我們 9 份模型答案在反諷上是 0.67。這可以當作討論「0.82 的目標要用在哪一組比較」時的參考，也支持「模型之間的 Kappa 可以拿來看題目有多難」的想法。但兩邊的任務、語言和評分者都不同，數字不能直接比。</p>
+          <div class="go"><a href="kappa.html">模型一致性</a>　<a href="agenda3.html#decide">會議 3 討論問題第 4 題</a></div>
+        </div>
+        <div class="card use">
+          <div class="k">驗證・分歧分析</div>
+          <h4>把「大家都同意」和「意見分歧」的題目分開看</h4>
+          <p>這篇把題目分成全體一致與意見分歧兩類，發現兩類的結論不一樣。我們的 9 份模型答案中，100 則裡有 38 則全部一致。可以用同樣的方式把題目分成易判和難判，分開算和人工答案的一致程度，結果會比只報一個總數更有說服力。</p>
+          <div class="go"><a href="validation.html#labels">驗證方法：判讀的驗證</a></div>
+        </div>
+        <div class="card use">
+          <div class="k">驗證・穩健性</div>
+          <h4>換一份標準答案，結論還成立嗎</h4>
+          <p>這篇分別拿每一組評分當標準，結論都一樣，藉此說明結果不是某一個人的偏好。我們可以用同樣的方式：分別拿每個模型、你的盲標、你兩週後的重標當標準，看「上下文有幫助」「中國吉利話題反諷偏多」等結論是否都成立。</p>
+          <div class="go"><a href="validation.html">驗證方法（草案）</a></div>
+        </div>
+        <div class="card use">
+          <div class="k">盲標・偏差</div>
+          <h4>先控制「先入為主」</h4>
+          <p>這篇排除了熟悉影集的參與者，因為他們可能先預期會有反諷。我們的對應情況是：標註者知道研究在找反諷，也看過關鍵字候選句。盲標不看 AI 答案、題目順序打亂、加入隨機抽的一般推文，都能減少這種預期；論文裡可以引用這篇說明為什麼要這樣做。</p>
+          <div class="go"><a href="validation.html#gold">驗證方法：標準答案</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="jang2024-limit">
+      <h3 class="sh">和我們研究的差異（引用時要注意）</h3>
+      <div class="card">
+        <ul class="plain">
+          <li><b>語言與場景不同</b>：英文影集對話，不是中文社群推文；PTT 推文更短、常引用梗，也有推噓標記。</li>
+          <li><b>規模很小</b>：24 個情境、18 位回應者，作者自己也說樣本太少；寫回應的人只有男性。</li>
+          <li><b>模型較舊</b>：只用微調的 BERT 類模型，沒有測 GPT、Claude、Gemini 這類大型語言模型，所以不能直接說明大型語言模型的表現。</li>
+          <li><b>只分是不是反諷</b>：沒有「中庸」這一類，也沒有判斷真正態度。</li>
+          <li><b>長短上下文的資訊量沒有量化</b>：作者也承認沒有系統地衡量兩種上下文各含多少資訊。</li>
+        </ul>
+      </div>
+    </section>
+  </article>
+
+  <footer>新增文獻時，在這頁加一個 article，並在上方目錄加連結。論文 PDF 可放在 02_文獻資料/。</footer>
+</div>
+<script>
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+};
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+document.querySelectorAll("[data-copy]").forEach((b) => {
+  b.onclick = async () => {
+    const text = document.getElementById(b.dataset.copy).innerText;
+    const label = b.textContent;
+    try { await navigator.clipboard.writeText(text); b.textContent = "已複製"; }
+    catch (e) { b.textContent = "無法複製，請手動選取"; }
+    setTimeout(() => { b.textContent = label; }, 1500);
+  };
+});
+</script>
+<script src="progress_data.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>
