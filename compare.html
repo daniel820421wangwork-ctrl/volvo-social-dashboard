@@ -99,6 +99,23 @@ tbody tr.sd th { color: var(--text-3); }
 .tp .r.few { color: var(--text-3); }
 .more { text-align: center; margin-top: 8px; }
 .card + .card { margin-top: 0; }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--accent); font: 600 13px/1 system-ui, sans-serif; cursor: pointer; vertical-align: 2px; }
+.q:hover, .q[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.q:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.q::before { content: ""; position: absolute; inset: -11px; }
+.q { position: relative; }
+.help { background: var(--accent-soft); border-radius: 12px; padding: 12px 16px; margin: 10px 0 14px; font-size: 14px; max-width: 52em; }
+.help[hidden] { display: none; }
+.help h4 { font-size: 14px; margin: 12px 0 4px; }
+.help h4:first-child { margin-top: 0; }
+.help p { margin: 4px 0; }
+.help ul { margin: 4px 0; padding-left: 20px; }
+.help li { margin: 3px 0; }
+.help table { border-spacing: 0; font-size: 13px; margin: 6px 0; min-width: 520px; }
+.help th, .help td { text-align: left; padding: 5px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+.help thead th { border-top: 0; color: var(--text-2); }
+.help code { font-size: 12px; }
+.help .say { background: var(--surface); border-radius: 8px; padding: 8px 12px; margin-top: 8px; }
 ul.notes { margin: 0; padding-left: 20px; max-width: 46em; }
 ul.notes li { margin: 5px 0; }
 @media (max-width: 760px) {
@@ -127,13 +144,84 @@ ul.notes li { margin: 5px 0; }
   <div class="callout"><b>這裡的反諷還不是定論。</b>反諷候選是用關鍵字規則抓的，試標時約一半是真的反諷；規則裡有「神車」「耐撞」這類詞，也會影響哪些話題的比例偏高。之後要改用模型判斷的結果重算。</div>
 
   <section>
-    <h2>五組配置各在試什麼</h2>
-    <p class="lead">每組只改一個想法，其餘和基準相同。基準是目前主題地圖和會議 1 頁面使用的參數：一個主題至少 80 則、參考 15 個鄰居、合併到約 30 個主題、相似度 0.55 以上才併入。</p>
+    <h2>五組配置各在試什麼<button class="q" type="button" aria-expanded="false" aria-controls="hParams" aria-label="說明：這些參數是什麼">?</button></h2>
+    <div class="help" id="hParams" hidden>
+      <h4>基準用了哪些參數</h4>
+      <div class="scroll"><table>
+        <thead><tr><th>參數</th><th>屬於哪一步</th><th>白話意思</th><th>基準值</th></tr></thead>
+        <tbody>
+          <tr><td><code>min_topic_size</code></td><td>HDBSCAN 分群</td><td>一個主題最少要幾則推文</td><td>80</td></tr>
+          <tr><td><code>nr_topics</code></td><td>BERTopic 合併</td><td>最後合併成大約幾個主題</td><td>30</td></tr>
+          <tr><td><code>n_neighbors</code></td><td>UMAP 降維</td><td>每則推文參考多少則「鄰居」來決定位置（見下一段的「?」）</td><td>15</td></tr>
+          <tr><td><code>cluster_selection_method</code></td><td>HDBSCAN 分群</td><td>怎麼挑群。eom 偏好大群，leaf 偏好比較細、比較平均的群</td><td>eom</td></tr>
+          <tr><td>未歸類併入門檻</td><td>BERTopic 後處理</td><td>沒被分到主題的推文，和某個主題的相似度要多高才併進去</td><td>0.55</td></tr>
+          <tr><td>是否加文章標題</td><td>資料輸入</td><td>轉成向量時，要不要把文章標題接在推文前面</td><td>不加</td></tr>
+        </tbody>
+      </table></div>
+      <h4>A 到 E 各改了什麼</h4>
+      <ul>
+        <li><b>A 分細</b>：<code>min_topic_size</code> 80 → 30，<code>nr_topics</code> 30 → 60。</li>
+        <li><b>B 分粗</b>：<code>nr_topics</code> 30 → 15。</li>
+        <li><b>C 看大局</b>：<code>n_neighbors</code> 15 → 50，挑群方式 eom → leaf。</li>
+        <li><b>D 嚴格歸類</b>：併入門檻 0.55 → 0.70。</li>
+        <li><b>E 加文章標題</b>：文章標題 不加 → 加。</li>
+      </ul>
+      <h4>為什麼 C 改了兩個參數</h4>
+      <p>只把 <code>n_neighbors</code> 改成 50 時，99% 的推文擠進同一個主題，沒辦法比較，所以另外把挑群方式改成 leaf，讓它能再切開。只把 <code>min_topic_size</code> 改成 200 也一樣失敗。這兩次都沒有列成一組。</p>
+      <h4>這 5 組都沒改的</h4>
+      <p>BGE-M3 的最大輸入長度（128）、UMAP 降維後的維度（5）。</p>
+    </div>
+    <p class="lead">每組只改一個想法，其餘和基準相同。基準是目前主題地圖和會議 1 頁面使用的參數：一個主題至少 80 則、參考 15 個鄰居<button class="q" type="button" aria-expanded="false" aria-controls="hNeighbors" aria-label="說明：參考鄰居（n_neighbors）是什麼">?</button>、合併到約 30 個主題、相似度 0.55 以上才併入。</p>
+    <div class="help" id="hNeighbors" hidden>
+      <h4>先說它在哪一步</h4>
+      <p>BGE-M3 會把每則推文變成 1024 個數字，代表這句話的意思。維度太多不好分群，所以 UMAP 會把它壓成 5 個維度，像把立體的東西畫成一張「推文地圖」，再交給 HDBSCAN 分群。壓縮時，UMAP 要決定哪些推文該擺得靠近。</p>
+      <h4><code>n_neighbors</code> 在決定什麼</h4>
+      <p>每則推文先找出和它最像的 N 則當「鄰居」，壓縮時盡量讓它和鄰居在地圖上保持靠近。<code>n_neighbors</code> 就是這個 N。</p>
+      <h4>用排座位來比喻</h4>
+      <ul>
+        <li><b>N 小（例如 5）</b>：每個人只在意自己最像的 5 個人。排出來是很多小圈圈，比較看局部，分群容易又細又碎。</li>
+        <li><b>N 大（例如 50）</b>：每個人要顧到 50 個人，小圈圈被拉在一起。比較看整體，分群容易變成幾大塊。</li>
+      </ul>
+      <h4>對應到這個實驗</h4>
+      <p>基準用 15，是 BERTopic 的預設值。改成 50 時，因為推文很短、彼此差異小，整張地圖黏成一團，99% 的推文擠在同一群。</p>
+      <div class="say"><b>可以這樣講：</b>n_neighbors 是 UMAP 在壓縮資料時，每則推文要參考幾則最相似的推文。數字小重視細部的相似，數字大重視整體結構。我的推文很短，設太大會全部擠成同一群。</div>
+    </div>
     <div class="cfg" id="cfg"></div>
   </section>
 
   <section>
-    <h2>哪些話題的反諷比較多</h2>
+    <h2>哪些話題的反諷比較多<button class="q" type="button" aria-expanded="false" aria-controls="hIrony" aria-label="說明：這張表怎麼看">?</button></h2>
+    <div class="help" id="hIrony" hidden>
+      <h4>數字是什麼</h4>
+      <p>這個話題的反諷候選比例，除以全部推文的平均比例。以基準的「中國吉利與品牌形象」為例：</p>
+      <ul>
+        <li>全部 43,651 則推文中有 239 則反諷候選，平均約 0.55%。</li>
+        <li>這個話題有 5,759 則推文，其中 59 則反諷候選，約 1.02%。</li>
+        <li>1.02% ÷ 0.55% ≈ 1.9 倍。</li>
+      </ul>
+      <p>1 代表和平均一樣；紅色是比平均多，藍色是比平均少。</p>
+      <h4>怎麼看</h4>
+      <ul>
+        <li><b>每一欄</b>是一個話題，<b>每一列</b>是一種設定。</li>
+        <li>上面 4 列參數和基準一樣，只換隨機種子或挑群方式，看「同樣設定再跑一次穩不穩」。下面 5 列是 A 到 E。</li>
+        <li><b>直著看同一欄</b>：從上到下顏色都一樣，代表不管怎麼調，這個話題的反諷都一樣偏多或偏少。</li>
+        <li><b>「沒有這類主題」</b>：那組設定裡，沒有一個主題的關鍵詞符合這個話題（被併進別的主題了）。</li>
+      </ul>
+      <h4>各欄的結論</h4>
+      <ul>
+        <li><b>中國吉利與品牌形象</b>：最穩定，10 列中有 9 列是 1.6～2.0 倍。唯一的例外是 E，因為加了標題後主題變成照「哪一篇文章」分，不是照內容分。</li>
+        <li><b>保養與價格、選車</b>：幾乎都是藍色，這類實際討論的反諷一直偏少。</li>
+        <li><b>恭喜與稱讚</b>：倍數最高，但要保守看。「好車」「神車」這類稱讚字眼也會被關鍵字規則誤抓。</li>
+        <li><b>ACC、怠速熄火</b>：不能照字面解讀。這個主題裡的反諷候選沒有一則在講 ACC 或熄火，有一半是「耐撞」「坦克」的玩笑話，只是剛好被分在同一群。</li>
+      </ul>
+      <h4>為什麼不能把數字當絕對值</h4>
+      <ul>
+        <li><b>主題邊界會變</b>：每組設定分出的主題數不同（14 到 59 個）。這五欄是用每個主題的前 5 個關鍵詞歸類出來的，所以同一欄涵蓋的推文每次都不一樣，也可能混到其他內容。光換隨機種子，分組相似度（ARI）就只有 0.47～0.59。</li>
+        <li><b>有些推文是被併進主題的</b>：基準會把相似度 0.55 以上、原本沒歸類的推文併進主題。但 D 組把門檻提高到 0.70，25% 的推文不再被併入，「中國吉利」還是 2.0 倍，所以這不是結論的來源。</li>
+        <li><b>反諷還只是候選</b>：這裡的反諷是關鍵字抓的，試標時約一半是真的反諷。這一點最重要。</li>
+      </ul>
+      <div class="say"><b>可以這樣講：</b>這張表是在看不同參數設定下，各話題的反諷比例會不會改變。它不能當絕對的數字：一是每組設定的主題邊界都不同，二是這裡的反諷還只是關鍵字抓的候選句。所以我只看在多數設定下都成立的趨勢。「中國吉利與品牌形象」在 10 組設定中有 9 組都是平均的 1.6 到 2 倍，連嚴格歸類那組也一樣，這個趨勢比較可信。</div>
+    </div>
     <p class="lead">數字是反諷候選的比例是全部推文平均的幾倍，1 代表和平均一樣。同一欄從上到下顏色都差不多，代表這個結論不受參數影響。</p>
     <div class="card"><div class="scroll"><table class="hm" id="hm"></table></div><div class="lg" id="hmLg"></div></div>
     <p class="lead" style="margin-top:10px">中國吉利與品牌形象的反諷偏高最穩定。<b id="accFix"></b>「恭喜與稱讚」倍數雖高，但有一部分是稱讚的字眼被規則誤抓。</p>
@@ -250,6 +338,14 @@ if (C) {
 } else {
   document.querySelector(".sum").textContent = "找不到 compare_data.js，請先執行 dashboard/build_compare.py。";
 }
+document.querySelectorAll(".q").forEach((b) => {
+  b.onclick = () => {
+    const box = $(b.getAttribute("aria-controls"));
+    const open = b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", String(open));
+    box.hidden = !open;
+  };
+});
 $("themeBtn").onclick = () => {
   const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = cur === "dark" ? "light" : "dark";
