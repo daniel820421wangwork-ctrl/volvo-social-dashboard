@@ -4631,6 +4631,7 @@ window.COMPARE_DATA = {
    ],
    "runs": [
     {
+     "seed": 42,
      "n_topics": 29,
      "noise": 0.0071,
      "npmi": -0.3075,
@@ -4665,6 +4666,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 1,
      "n_topics": 29,
      "noise": 0.0066,
      "npmi": -0.3139,
@@ -4699,6 +4701,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 2,
      "n_topics": 29,
      "noise": 0.0063,
      "npmi": -0.2873,
@@ -5185,6 +5188,7 @@ window.COMPARE_DATA = {
    ],
    "runs": [
     {
+     "seed": 42,
      "n_topics": 29,
      "noise": 0.0,
      "npmi": -0.3279,
@@ -5219,6 +5223,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 1,
      "n_topics": 29,
      "noise": 0.0,
      "npmi": -0.3003,
@@ -5253,6 +5258,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 2,
      "n_topics": 29,
      "noise": 0.0,
      "npmi": -0.3014,
@@ -5735,6 +5741,7 @@ window.COMPARE_DATA = {
    "noise_before": null,
    "runs": [
     {
+     "seed": 42,
      "n_topics": 30,
      "noise": 0.0596,
      "npmi": -0.4952,
@@ -5769,6 +5776,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 1,
      "n_topics": 30,
      "noise": 0.0596,
      "npmi": -0.4831,
@@ -5803,6 +5811,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 2,
      "n_topics": 30,
      "noise": 0.0596,
      "npmi": -0.4909,
@@ -6300,6 +6309,7 @@ window.COMPARE_DATA = {
    "noise_before": null,
    "runs": [
     {
+     "seed": 42,
      "n_topics": 30,
      "noise": 0.0596,
      "npmi": -0.3255,
@@ -6334,6 +6344,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 1,
      "n_topics": 30,
      "noise": 0.0596,
      "npmi": -0.3132,
@@ -6368,6 +6379,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 2,
      "n_topics": 30,
      "noise": 0.0596,
      "npmi": -0.3297,
@@ -6865,6 +6877,7 @@ window.COMPARE_DATA = {
    "noise_before": null,
    "runs": [
     {
+     "seed": 42,
      "n_topics": 30,
      "noise": 0.0,
      "npmi": -0.2006,
@@ -6899,6 +6912,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 1,
      "n_topics": 30,
      "noise": 0.0,
      "npmi": -0.2264,
@@ -6933,6 +6947,7 @@ window.COMPARE_DATA = {
      }
     },
     {
+     "seed": 2,
      "n_topics": 30,
      "noise": 0.0,
      "npmi": -0.2505,

@@ -52,6 +52,9 @@ section { margin-top: 36px; }
 .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; white-space: nowrap; }
 .btn:hover { color: var(--text); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+#modelReading { grid-template-columns: minmax(0, 1fr); }
+#modelReading article, details.card { min-width: 0; }
+summary { cursor: pointer; }
 .sum { font-size: 17px; line-height: 1.75; margin: 18px 0 0; max-width: 42em; }
 .callout { background: var(--warn-bg); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin: 18px 0 0; }
 .callout b { color: var(--warn); }
@@ -235,10 +238,60 @@ ul.notes li { margin: 5px 0; }
 
   <section id="models">
     <h2>換成其他模型呢</h2>
-    <p class="lead">同一批推文改用四種其他做法，主題數都設為 30，每種跑 3 個隨機種子。表中的範圍是 3 次的最低到最高。</p>
+    <p class="lead">同一批推文改用四種其他做法，目標主題數設為 30，每種跑 3 個隨機種子（42、1、2）。LDA、NMF、K-means 實際各有 30 個主題，BERTopic 系列本次各有 29 個。表中的範圍是 3 次的最低到最高，不是信賴區間。</p>
     <div class="cfg" id="mdCfg"></div>
     <div class="card scroll" style="margin-top:12px"><table class="mt" id="md"></table></div>
     <div class="lg" id="mdLg"></div>
+    <details class="card" style="margin-top:16px" open>
+      <summary><b>先讀懂表中的六個數字</b></summary>
+      <div class="scroll"><table class="mt">
+        <thead><tr><th>指標</th><th>白話意思與讀法</th><th>不能直接推論的事</th></tr></thead>
+        <tbody>
+          <tr><td>反諷倍數</td><td>話題內「規則抓出的反諷候選比例」÷全體候選比例。1 倍是平均；2 倍是候選比例為平均兩倍。</td><td>不是模型準確率，也不是已確認的反諷比例。各模型涵蓋的話題內容不同。</td></tr>
+          <tr><td>關鍵詞連貫度 NPMI</td><td>每個主題取前 10 個關鍵詞，計算詞對是否常在同一則推文出現，再對主題取平均。範圍 −1～1；越高表示共現越強，−0.20 高於 −0.49。完全沒有共現的詞對，本程式計為 −1。</td><td>負值不等於分群失敗，也不是負的準確率。短推文常缺少共現，只能在相同資料與算法下比較，還要讀實際內容。</td></tr>
+          <tr><td>關鍵詞不重複率</td><td>所有主題前 10 詞中的「不同詞數」÷關鍵詞總位置數。例如 30 個主題共 300 個位置，210 個不同詞就是 70%。</td><td>越高表示詞彙較少重複，不能單獨證明主題有意義或互不重疊。表格用 10 詞算指標，下方為方便閱讀只展示 8 詞。</td></tr>
+          <tr><td>換種子後的相似度 ARI</td><td>3 次分群兩兩比對，共 3 個 ARI。1 表示分組相同，約 0 表示接近隨機一致程度，也可能為負；它不受群編號互換影響。</td><td>這是在看重跑是否穩定，沒有和人工答案比。0.55 不能讀成 55% 正確。</td></tr>
+          <tr><td>未歸類</td><td>未分到任何主題的推文占全部推文的比例。必須一起看各算法是否允許不歸類。</td><td>K-means 必須把每則分進一群，所以 0% 是機制使然，不能當成較準確的證據。</td></tr>
+          <tr><td>最大主題占比（下方逐次表）</td><td>最大一群的推文數÷全部推文數。用來檢查是否大量內容擠在同一群。</td><td>占比較小不保證分得好；K-means 也沒有要求各群人數相等。</td></tr>
+        </tbody>
+      </table></div>
+      <p class="meta">各模型的展示關鍵詞統一從分群後的推文以 c-TF-IDF 抽取，讓評估方式一致；這些詞不是 LDA 原生的主題機率列表。話題名稱則由前 5 詞是否命中指定字詞來歸類，同一主題可能符合多種話題，不能把話題人數直接相加。</p>
+    </details>
+    <div id="modelReading" style="display:grid;gap:16px;margin-top:16px"></div>
+  </section>
+
+  <section id="elbow">
+    <h2>Elbow Method：為什麼要分成 30 群？</h2>
+    <p class="lead">目前的 30 是為了讓模型在相近主題數下比較而預先設定的，尚未用肘部法驗證；現有資料沒有多個 K 的 inertia，也沒有輪廓係數，不能說「最佳群數就是 30」。</p>
+    <div class="card">
+      <h3>把不同 K 的「群內分散程度」畫出來，找改善開始變慢的位置</h3>
+      <p>K 是預先指定的群數。K-means 把每則推文的向量分給最近的群中心，再移動中心、反覆調整，以降低群內平方和 WCSS（在 scikit-learn 中稱為 inertia）。它等於每個向量到所屬群中心的歐氏距離平方，再全部加總。數字越低，代表群內越緊密。</p>
+      <p>群數增加，最佳可達的 WCSS 不會上升，因為可以把原來的群再拆開；實際演算法受初始化影響，仍可能出現波動。不能只選 WCSS 最低的 K，否則把每則推文各分一群就會得到 0，卻失去整理議題的用途。</p>
+      <figure style="margin:16px 0">
+        <svg viewBox="0 0 640 270" role="img" aria-labelledby="elbowTitle elbowDesc" style="width:100%;max-width:640px;color:var(--text)">
+          <title id="elbowTitle">肘部法教學示意，非本研究實測</title>
+          <desc id="elbowDesc">假設 K 為 5、10、15、20、25、30 時，WCSS 分別為 100、70、50、44、41、39。15 之後下降趨緩，15 可作為候選值。</desc>
+          <path d="M65 25V220H605" fill="none" stroke="currentColor"/>
+          <text x="65" y="17" fill="currentColor" font-size="14">WCSS（假設值）</text>
+          <polyline points="95,40 190,94 285,130 380,141 475,146 570,150" fill="none" stroke="var(--accent)" stroke-width="3"/>
+          <circle cx="285" cy="130" r="6" fill="var(--accent)"/>
+          <path d="M285 138V220" stroke="var(--text-3)" stroke-dasharray="4 4"/>
+          <g fill="currentColor" font-size="13" text-anchor="middle"><text x="95" y="242">5</text><text x="190" y="242">10</text><text x="285" y="242">15</text><text x="380" y="242">20</text><text x="475" y="242">25</text><text x="570" y="242">30</text></g>
+          <text x="390" y="265" fill="currentColor" font-size="14">群數 K</text>
+          <text x="300" y="100" fill="currentColor" font-size="14">轉折後，新增群的改善變小</text>
+        </svg>
+        <figcaption class="meta">純教學示意：K＝5、10、15、20、25、30，假設 WCSS＝100、70、50、44、41、39。由 10 增至 15 降了 20，15 增至 20 只降 6，因此 15 可列為候選；這些數字不是本研究結果。</figcaption>
+      </figure>
+      <h3>本研究接下來怎麼用</h3>
+      <ol>
+        <li>固定同一批推文、BGE-M3 向量與前處理，試 K＝5、10、15、20、25、30、40、50、60；轉折附近再加密測試。</li>
+        <li>每個 K 使用相同的多組種子與初始化次數，保留 inertia，畫出隨 K 變化的曲線及重跑差異；不要混用不同向量模型的 WCSS 大小。</li>
+        <li>找明顯由陡轉緩的位置作為候選，再比較 NPMI、關鍵詞重複、群大小與種子穩定性。可用固定的同一批抽樣推文算輪廓係數：它比較群內與最近其他群的距離，−1～1，較高表示較緊密且分離。</li>
+        <li>讀候選 K 的代表推文，檢查主題是否能命名、有無混雜或重複。若沒有明顯手肘，就如實報告，依多項證據選擇合理範圍。</li>
+      </ol>
+      <p>肘部法是在幫 K-means 選群數，不能驗證反諷判斷是否正確，也不能直接替 LDA 選主題數。LDA 可另外比較不同主題數的連貫度、留出資料的 perplexity（困惑度）與人工可解釋性；不同模型不能用同一個 WCSS 比優劣。</p>
+      <p class="meta">方法參考：<a href="https://scikit-learn.org/stable/modules/clustering.html#k-means" target="_blank" rel="noopener">scikit-learn：K-means 與 inertia</a>、<a href="https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html" target="_blank" rel="noopener">輪廓係數選群示例</a>、<a href="https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.LatentDirichletAllocation.html" target="_blank" rel="noopener">LDA 文件</a>。</p>
+    </div>
   </section>
 
   <section>
@@ -270,9 +323,9 @@ const INFO = {
 // 其他模型：[怎麼分, 和 BERTopic 差在哪, 結果]
 const MODELS = {
   "EmbeddingGemma 2": ["BERTopic 的參數不變，只把 BGE-M3 換成 Google 的向量模型", "懂語意，測試結論是不是只有 BGE-M3 才有", "車款名稱分得很細，但其他內容擠在一起，最大的主題占約四分之一。"],
-  "LDA": ["看哪些詞常一起出現，把推文拆成幾個主題", "傳統方法，不懂語意", "推文太短，詞太少，主題多半看不出在講什麼，換個種子就大不相同。"],
+  "LDA": ["由詞頻估計每則推文的主題比例，本次取比例最高的一個歸類", "使用詞袋，不使用語意向量或詞序", "本次關鍵詞共現較弱、換種子分組差異大；原因仍需配合原文檢查。"],
   "NMF": ["和 LDA 一樣只看詞，但降低常見詞的影響", "傳統方法，不懂語意", "主題比 LDA 清楚，但沒有共同詞的推文容易分錯。"],
-  "K-means": ["沿用 BGE-M3 的向量，只換分群方法", "懂語意，但每則都一定要歸類", "大小平均、關鍵詞最連貫，但不同主題的關鍵詞重複較多。"],
+  "K-means": ["直接對 BGE-M3 向量分群，不經 UMAP＋HDBSCAN", "語意資訊來自 BGE-M3；每則都會分到最近的群中心", "本次最大群占比較小、關鍵詞連貫度較高，但不同主題的詞彙重複較多。"],
 };
 const NAMES = { "基準・種子1": "只換種子（1）", "基準・種子2": "只換種子（2）", "基準・leaf": "只換選群方式" };
 const label = (n) => NAMES[n] || n;
@@ -318,6 +371,39 @@ if (C) {
     $("md").innerHTML = `<thead><tr><th></th><th scope="col">中國吉利與品牌形象<br>反諷倍數</th><th scope="col">ACC、怠速熄火<br>反諷倍數</th><th scope="col">關鍵詞連貫度</th><th scope="col">關鍵詞不重複率</th><th scope="col">換種子後的相似度</th><th scope="col">未歸類</th></tr></thead><tbody>`
       + C.models.map((m) => `<tr><th scope="row">${esc(m.name)}${m === C.models[0] ? "＋BGE-M3<br>（目前使用）" : ""}</th>${cell(m, C.themes[0])}${cell(m, "ACC、怠速熄火")}<td>${rng(m.runs.map((r) => r.npmi), f2)}</td><td>${rng(m.runs.map((r) => r.diversity), pct)}</td><td>${rng(m.seed_ari, f2)}</td><td>${rng(m.runs.map((r) => r.noise), pct)}</td></tr>`).join("") + "</tbody>";
     $("mdLg").innerHTML = "<span>顏色依 3 次的平均倍數，和上面的表相同。NMF 的計算起點幾乎固定，所以換種子變化小，不代表它分得比較對。EmbeddingGemma 2 的 3 次中有 2 次，中國吉利只混在很大的主題裡，算進來的推文多達六成，所以它的倍數不能用來支持或推翻結論。</span>";
+    const precisePct = (v) => (v * 100).toFixed(2) + "%";
+    const explain = {
+      "LDA": {
+        how: "把推文斷詞成詞頻表，估計每則推文混合了哪些主題。例如某句可能是 60% 保養、30% 價格、10% 其他；這只是原理舉例。本次程式取最高比例的主題，把每則歸到單一群，供其他方法比較。LDA 沒有使用 BGE-M3，也不讀詞序。",
+        meaning: "關鍵詞不重複率很高，代表各群的代表詞較少重複；但 NPMI 較低，表示這些詞在單則推文中較少一起出現。兩項合看，只能說詞彙不同，尚不能說主題清楚。ARI 約 0.20，表示換起點後分組變動大；短推文共現不足可能是因素，但這個實驗沒有單獨驗證原因。",
+        noise: "未歸類約 5.96% 是程式把斷詞、詞頻篩選後沒有可用詞（或主題權重總和為零）的推文另設為 −1，不是 LDA 主動偵測到離群點。原本有多主題比例的結果也已被簡化成單一歸類。",
+        conclusion: "可保留為傳統詞袋基準。本次中國吉利與品牌形象的候選倍數皆高於 1，但變動較大，只能作有限的趨勢支持。不能因此說 LDA 普遍不適合中文，也不能說高不重複率就勝過其他模型。"
+      },
+      "K-means": {
+        how: "先由 BGE-M3 將意思相近的推文轉成位置接近的向量，再直接用 K-means 分成 30 群。它反覆把推文分給最近的中心、更新中心位置，以減少群內平方和。本次每個種子有 3 次初始化，保留 inertia 最小的一次；再比較種子 42、1、2。",
+        meaning: "NPMI 在本次比較中較高，表示群內關鍵詞共現較強；但不重複率較低，表示不同群常使用相同詞彙，可能把相近議題切成數群，仍要看原文確認。ARI 約 0.52～0.55，顯示仍會受起點影響；它與 BERTopic 的穩定性範圍重疊，不能宣稱明顯更穩。",
+        noise: "未歸類為 0%，是每則都會被分給最近中心的結果；模糊、無關的句子也會進某一群。最大群占比約 5%～6%，本次較少出現超大群，但算法不保證各群一樣大。",
+        conclusion: "值得保留為替代分群法，檢查研究趨勢是否依賴 BERTopic。中國吉利與品牌形象在三次都高於平均，但尚未人工驗證主題或反諷。下一步可用肘部法與人工閱讀比較不同 K，再決定是否採用。"
+      }
+    };
+    $("modelReading").innerHTML = Object.entries(explain).map(([name, text]) => {
+      const m = C.models.find((x) => x.name === name);
+      if (!m) return "";
+      const range = (key, f) => rng(m.runs.map((r) => r[key]), f);
+      const first = m.runs[0].themes[C.themes[0]];
+      const examples = m.topics.slice(0, 2).map((t) => `<li>${esc(t.w.join("、"))}：${fmt(t.n)} 則，反諷候選 ${t.i} 則，${t.r.toFixed(2)} 倍。</li>`).join("");
+      return `<article class="card"><h3>${name}：從做法讀到這次結果</h3>
+        <p>${text.how}</p>
+        <p><b>這次的數字：</b>NPMI ${range("npmi", (v) => v.toFixed(4))}；關鍵詞不重複率 ${range("diversity", precisePct)}；種子間 ARI ${rng(m.seed_ari, (v) => v.toFixed(3))}；最大群占比 ${range("largest", precisePct)}。</p>
+        <p>${text.meaning}</p><p>${text.noise}</p>
+        <details><summary>展開三次執行的原始統計</summary><div class="scroll"><table class="mt"><thead><tr><th>種子</th><th>主題數</th><th>NPMI</th><th>不重複率</th><th>未歸類</th><th>最大群</th><th>中國吉利候選數／話題則數</th><th>候選倍數</th></tr></thead><tbody>${m.runs.map((r) => {
+          const t = r.themes[C.themes[0]];
+          return `<tr><th>${r.seed}</th><td>${r.n_topics}</td><td>${r.npmi.toFixed(4)}</td><td>${precisePct(r.diversity)}</td><td>${precisePct(r.noise)}</td><td>${precisePct(r.largest)}</td><td>${t ? `${t.irony}／${fmt(t.size)}` : "無符合話題"}</td><td>${t ? t.ratio.toFixed(2) : "—"}</td></tr>`;
+        }).join("")}</tbody></table></div><p class="meta">種子兩兩比較的 ARI：42 與 1＝${m.seed_ari[0]}；42 與 2＝${m.seed_ari[1]}；1 與 2＝${m.seed_ari[2]}。以上比例與指標沿用分析檔的四捨五入值。</p></details>
+        <p><b>反諷倍數實際怎麼算：</b>全體 ${fmt(C.n_docs)} 則中有 ${C.irony_total} 則候選，約 ${(C.irony_total / C.n_docs * 100).toFixed(3)}%。${name} 種子 42 的中國吉利與品牌形象話題有 ${fmt(first.size)} 則、${first.irony} 則候選，即 ${(first.irony / first.size * 100).toFixed(3)}%；除以全體比例後是 ${first.ratio.toFixed(2)} 倍。這是候選集中程度，與標記正確率不同。</p>
+        <details><summary>看種子 42 的兩個最大群</summary><ul>${examples}</ul><p>先看這些詞能否描述同一件事，再到下方「看每一組分出的主題」選 ${name} 瀏覽全部群。關鍵詞混雜或重複只是檢查線索，確認仍需閱讀代表推文。</p></details>
+        <p><b>目前能下的結論：</b>${text.conclusion}</p></article>`;
+    }).join("");
   }
   $("seg").innerHTML = C.configs.filter((c) => !ctrl(c.name)).concat((C.models || []).slice(1)).map((c) => `<button type="button" data-v="${esc(c.name)}">${esc(c.name)}</button>`).join("");
   $("seg").onclick = (e) => { const b = e.target.closest("button"); if (b) { sel = b.dataset.v; all = false; topics(); } };
