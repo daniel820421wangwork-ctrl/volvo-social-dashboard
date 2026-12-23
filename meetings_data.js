@@ -1,5 +1,82 @@
 window.MEETINGS_DATA = [
  {
+  "no": 3,
+  "date": "2026-12-15",
+  "title": "第三次會議：論文閱讀與上下文標記比較",
+  "form": "未記錄",
+  "brought": [
+   "compare.html 分析比較頁"
+  ],
+  "opinions": [
+   {
+    "text": "本次未另外記錄老師原話；以下依會後提供的待辦整理。",
+    "sub": []
+   }
+  ],
+  "decisions": [
+   [
+    "論文閱讀",
+    "把論文完整看完，整理不理解的內容與待討論問題。"
+   ],
+   [
+    "分析解讀",
+    "補完整 compare.html 下方 LDA、K-means 的數據呈現、指標意義與結果解讀；目前對這部分仍不熟悉，需要釐清。"
+   ],
+   [
+    "人工與模型比較",
+    "同一組 100 題各製作有 context 與無 context 版本，人工與模型都分別標記兩種版本，再比較結果，嘗試提高模型結果的說服力。"
+   ],
+   [
+    "分群數選擇",
+    "釐清 Elbow Method（肘部法）的原理與用途。"
+   ]
+  ],
+  "todos": [
+   {
+    "done": false,
+    "text": "把論文看完，整理不理解的內容與需要討論的問題。"
+   },
+   {
+    "done": false,
+    "text": "補完整 compare.html 下方 LDA、K-means 的數據呈現、各項指標意義與分析結果解讀。"
+   },
+   {
+    "done": false,
+    "text": "將同一組 100 題製作成有 context 與無 context 兩個版本，分別進行人工標記。"
+   },
+   {
+    "done": false,
+    "text": "讓模型針對同一組 100 題重新執行有 context 與無 context 兩種版本。"
+   },
+   {
+    "done": false,
+    "text": "比對人工與模型在兩種版本的結果，分析 context 的影響，提升研究結果與模型表現的說服力。"
+   },
+   {
+    "done": false,
+    "text": "釐清 Elbow Method 的原理、圖形判讀與如何用於 K-means 群數選擇。"
+   }
+  ],
+  "next": [
+   {
+    "text": "論文閱讀後的疑問清單。",
+    "sub": []
+   },
+   {
+    "text": "compare.html 中 LDA、K-means 數據與結果的完整解讀。",
+    "sub": []
+   },
+   {
+    "text": "100 題有／無 context 的人工標記、模型結果與比較整理。",
+    "sub": []
+   },
+   {
+    "text": "Elbow Method 的原理與判讀說明。",
+    "sub": []
+   }
+  ]
+ },
+ {
   "no": 2,
   "date": "2026-11-27",
   "title": "多模型交叉判讀與主題模型調參",
